@@ -163,6 +163,20 @@ namespace Zoologico.Api.Controllers
             catch (Exception ex) { return ApiResult<bool>.Fail(ex.Message); }
         }
 
+        [HttpDelete("reservas/{id}")]
+        public async Task<ActionResult<ApiResult<bool>>> DeleteReserva(string id)
+        {
+            try
+            {
+                var item = await _context.ReservasEquipo.FindAsync(id);
+                if (item == null) return ApiResult<bool>.Fail("Reserva no encontrada");
+                _context.ReservasEquipo.Remove(item);
+                await _context.SaveChangesAsync();
+                return ApiResult<bool>.Ok(true);
+            }
+            catch (Exception ex) { return ApiResult<bool>.Fail(ex.Message); }
+        }
+
         // =====================================================
         // REACTIVOS
         // =====================================================

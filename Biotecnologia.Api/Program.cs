@@ -406,18 +406,187 @@ NombreFamilia = "Asteraceae", OrdenId = ordenAsterales.Id };
 NombreGenero = "Taraxacum", FamiliaId = famAsteraceae.Id };
                     if (string.IsNullOrEmpty(genTar.Id)) context.Generos.Add(genTar);
                     context.SaveChanges();
-
                     context.Especies.Add(new Especie
                     {
-
                         Id = "ESP-cf5463",
-NombreCientifico = "Taraxacum officinale",
+                        NombreCientifico = "Taraxacum officinale",
                         NombreComun = "Diente de León",
                         Descripcion = "Planta herbÃƒÂ¡cea de la familia Asteraceae, conocida por sus propiedades medicinales y su amplia distribuciÃƒÂ³n.",
                         GeneroId = genTar.Id
                     });
                     context.SaveChanges();
                 }
+            }
+
+            // ─── Seed incremental: Nuevas Especies (Dionaea, Anthurium, Chrysanthemum) ───
+            if (!context.Especies.Any(e => e.NombreCientifico.Contains("Dionaea")))
+            {
+                var claseMagnoliopsida = context.Clases.FirstOrDefault(c => c.NombreClase == "Magnoliopsida");
+                if (claseMagnoliopsida != null)
+                {
+                    var ordenCaryo = context.Ordenes.FirstOrDefault(o => o.NombreOrden == "Caryophyllales")
+                                     ?? new Orden { Id = Guid.NewGuid().ToString("N").Substring(0, 10), NombreOrden = "Caryophyllales", ClaseId = claseMagnoliopsida.Id };
+                    if (context.Entry(ordenCaryo).State == EntityState.Detached) context.Ordenes.Add(ordenCaryo);
+                    context.SaveChanges();
+
+                    var famDroser = context.Familias.FirstOrDefault(f => f.NombreFamilia == "Droseraceae")
+                                    ?? new Familia { Id = Guid.NewGuid().ToString("N").Substring(0, 10), NombreFamilia = "Droseraceae", OrdenId = ordenCaryo.Id };
+                    if (context.Entry(famDroser).State == EntityState.Detached) context.Familias.Add(famDroser);
+                    context.SaveChanges();
+
+                    var genDion = context.Generos.FirstOrDefault(g => g.NombreGenero == "Dionaea")
+                                  ?? new Genero { Id = Guid.NewGuid().ToString("N").Substring(0, 10), NombreGenero = "Dionaea", FamiliaId = famDroser.Id };
+                    if (context.Entry(genDion).State == EntityState.Detached) context.Generos.Add(genDion);
+                    context.SaveChanges();
+
+                    var espDion = new Especie
+                    {
+                        Id = Guid.NewGuid().ToString("N").Substring(0, 10),
+                        NombreCientifico = "Dionaea muscipula",
+                        NombreComun = "Planta carnívora, Venus atrapamoscas",
+                        Descripcion = "Herbácea, Perenne. Modelo biológico para investigación científica. Estado: Vulnerable.",
+                        GeneroId = genDion.Id
+                    };
+                    context.Especies.Add(espDion);
+                    context.SaveChanges();
+
+                    context.PlantasMadre.Add(new PlantaMadre
+                    {
+                        Id = Guid.NewGuid().ToString("N").Substring(0, 10),
+                        IdEspecie = espDion.Id,
+                        CodigoAsignado = "Dmus-Mad1",
+                        FechaIntroduccion = new DateTime(2026, 4, 27, 0, 0, 0, DateTimeKind.Utc),
+                        UrlFotografia = "",
+                        EstadoFitosanitario = "Sano",
+                        TipoExplante = "Semilla",
+                        Origen = "Desconocido",
+                        UsuarioId = context.Usuarios.FirstOrDefault(u => u.Email == "kevin@ejemplo.com")?.Id
+                    });
+                    context.SaveChanges();
+                }
+            }
+
+            if (!context.Especies.Any(e => e.NombreCientifico.Contains("Anthurium")))
+            {
+                var claseLiliopsida = context.Clases.FirstOrDefault(c => c.NombreClase == "Liliopsida");
+                if (claseLiliopsida != null)
+                {
+                    var ordenAlis = context.Ordenes.FirstOrDefault(o => o.NombreOrden == "Alismatales")
+                                     ?? new Orden { Id = Guid.NewGuid().ToString("N").Substring(0, 10), NombreOrden = "Alismatales", ClaseId = claseLiliopsida.Id };
+                    if (context.Entry(ordenAlis).State == EntityState.Detached) context.Ordenes.Add(ordenAlis);
+                    context.SaveChanges();
+
+                    var famAraceae = context.Familias.FirstOrDefault(f => f.NombreFamilia == "Araceae")
+                                    ?? new Familia { Id = Guid.NewGuid().ToString("N").Substring(0, 10), NombreFamilia = "Araceae", OrdenId = ordenAlis.Id };
+                    if (context.Entry(famAraceae).State == EntityState.Detached) context.Familias.Add(famAraceae);
+                    context.SaveChanges();
+
+                    var genAnth = context.Generos.FirstOrDefault(g => g.NombreGenero == "Anthurium")
+                                  ?? new Genero { Id = Guid.NewGuid().ToString("N").Substring(0, 10), NombreGenero = "Anthurium", FamiliaId = famAraceae.Id };
+                    if (context.Entry(genAnth).State == EntityState.Detached) context.Generos.Add(genAnth);
+                    context.SaveChanges();
+
+                    var espAnth = new Especie
+                    {
+                        Id = Guid.NewGuid().ToString("N").Substring(0, 10),
+                        NombreCientifico = "Anthurium sp.",
+                        NombreComun = "Anturio, flor de flamenco",
+                        Descripcion = "Herbácea, Perenne. Planta ornamental, modelo biológico para investigación científica. Nativa.",
+                        GeneroId = genAnth.Id
+                    };
+                    context.Especies.Add(espAnth);
+                    context.SaveChanges();
+
+                    context.PlantasMadre.Add(new PlantaMadre
+                    {
+                        Id = Guid.NewGuid().ToString("N").Substring(0, 10),
+                        IdEspecie = espAnth.Id,
+                        CodigoAsignado = "Anth-PlM",
+                        FechaIntroduccion = DateTime.UtcNow,
+                        UrlFotografia = "",
+                        EstadoFitosanitario = "Sano",
+                        TipoExplante = "Desconocido",
+                        Origen = "Desconocido",
+                        UsuarioId = context.Usuarios.FirstOrDefault(u => u.Email == "kevin@ejemplo.com")?.Id
+                    });
+                    context.SaveChanges();
+                }
+            }
+
+            if (!context.Especies.Any(e => e.NombreCientifico.Contains("Chrysanthemum")))
+            {
+                var famAster = context.Familias.FirstOrDefault(f => f.NombreFamilia == "Asteraceae");
+                if (famAster != null)
+                {
+                    var genChry = context.Generos.FirstOrDefault(g => g.NombreGenero == "Chrysanthemum")
+                                  ?? new Genero { Id = Guid.NewGuid().ToString("N").Substring(0, 10), NombreGenero = "Chrysanthemum", FamiliaId = famAster.Id };
+                    if (context.Entry(genChry).State == EntityState.Detached) context.Generos.Add(genChry);
+                    context.SaveChanges();
+
+                    var espChry = new Especie
+                    {
+                        Id = Guid.NewGuid().ToString("N").Substring(0, 10),
+                        NombreCientifico = "Chrysanthemum morifolium",
+                        NombreComun = "Crisantemo",
+                        Descripcion = "Herbácea, Perenne. Planta ornamental de importancia hortícola.",
+                        GeneroId = genChry.Id
+                    };
+                    context.Especies.Add(espChry);
+                    context.SaveChanges();
+
+                    context.PlantasMadre.Add(new PlantaMadre
+                    {
+                        Id = Guid.NewGuid().ToString("N").Substring(0, 10),
+                        IdEspecie = espChry.Id,
+                        CodigoAsignado = "Chry-xx",
+                        FechaIntroduccion = new DateTime(2026, 4, 28, 0, 0, 0, DateTimeKind.Utc),
+                        UrlFotografia = "",
+                        EstadoFitosanitario = "Sano",
+                        TipoExplante = "Meristemo",
+                        Origen = "Laboratorio de Biotecnología Vegetal – UTN",
+                        UsuarioId = context.Usuarios.FirstOrDefault(u => u.Email == "kevin@ejemplo.com")?.Id
+                    });
+                    context.SaveChanges();
+                }
+            }
+
+            // ─── Seed Documentos (Protocolos) ───
+            if (!context.Documentos.Any(d => d.Titulo.Contains("Protocolo Dionaea")))
+            {
+                var admin = context.Usuarios.FirstOrDefault(u => u.Email == "kevin@ejemplo.com");
+                context.Documentos.AddRange(
+                    new Documento
+                    {
+                        Id = Guid.NewGuid().ToString("N").Substring(0, 10),
+                        Titulo = "Protocolos Dionaea muscipula",
+                        Descripcion = "Contiene: Protocolo de desinfección, Medio de cultivo inicial, Protocolo de resiembra, enraizamiento y aclimatación.",
+                        Categoria = "Protocolos",
+                        UrlArchivo = "#", 
+                        FechaSubida = DateTime.UtcNow,
+                        IdUsuario = admin?.Id ?? ""
+                    },
+                    new Documento
+                    {
+                        Id = Guid.NewGuid().ToString("N").Substring(0, 10),
+                        Titulo = "Protocolos Anthurium sp.",
+                        Descripcion = "Contiene: Protocolo de introducción (Desinfección, cultivo inicial), multiplicación, enraizamiento y aclimatación.",
+                        Categoria = "Protocolos",
+                        UrlArchivo = "#", 
+                        FechaSubida = DateTime.UtcNow,
+                        IdUsuario = admin?.Id ?? ""
+                    },
+                    new Documento
+                    {
+                        Id = Guid.NewGuid().ToString("N").Substring(0, 10),
+                        Titulo = "Protocolos Chrysanthemum morifolium",
+                        Descripcion = "Contiene: Protocolo de desinfección, Medio de cultivo inicial y Condiciones de incubación.",
+                        Categoria = "Protocolos",
+                        UrlArchivo = "#", 
+                        FechaSubida = DateTime.UtcNow,
+                        IdUsuario = admin?.Id ?? ""
+                    }
+                );
+                context.SaveChanges();
             }
 
             if (!context.FasesCultivo.Any())
