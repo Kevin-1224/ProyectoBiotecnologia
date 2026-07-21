@@ -1,0 +1,207 @@
+@model Zoologico.Modelos.LoteCultivo
+
+@{
+    ViewData["Title"] = "Detalle del Lote";
+    Layout = "_Layout";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-0">
+                <i class="bi bi-info-square text-info me-2"></i>Lote: @Model.CodigoTrazabilidad
+            </h2>
+            <p class="text-muted mb-0">Información completa de propagación y estado actual</p>
+        </div>
+        <div>
+            @if (!User.IsInRole("Invitado"))
+            {
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning me-2">
+                    <i class="bi bi-pencil"></i> Editar
+                </a>
+            }
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Volver a la Lista
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 lims-card mb-4">
+        <div class="card-header bg-white border-bottom py-3">
+            <h5 class="card-title mb-0 fw-bold"><i class="bi bi-clipboard-data text-primary me-2"></i>Ficha Técnica</h5>
+        </div>
+        <div class="card-body p-4">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <p class="text-muted mb-1 fw-bold">Planta Madre (Origen)</p>
+                    <p class="fs-5 mb-0">@(Model.PlantaMadre?.CodigoAsignado ?? "No asignada")</p>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <p class="text-muted mb-1 fw-bold">Proyecto</p>
+                    <p class="fs-5 mb-0">@(Model.Proyecto?.NombreProyecto ?? "N/A")</p>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <p class="text-muted mb-1 fw-bold">Fecha de Siembra</p>
+                    <p class="fs-5 mb-0">@Model.FechaSiembra.ToString("dd MMMM yyyy")</p>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <p class="text-muted mb-1 fw-bold">Número de Repique</p>
+                    <p class="fs-5 mb-0"># @Model.NumeroRepique</p>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <p class="text-muted mb-1 fw-bold">Fase de Cultivo</p>
+                    <span class="badge bg-primary px-3 py-2 rounded-pill">@(Model.FaseCultivo?.NombreFase ?? "N/A")</span>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <p class="text-muted mb-1 fw-bold">Tipo de Cultivo</p>
+                    <span class="badge bg-secondary px-3 py-2 rounded-pill">@(Model.TipoCultivo?.NombreTipo ?? "N/A")</span>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <p class="text-muted mb-1 fw-bold">Medio de Cultivo</p>
+                    <span class="badge bg-info text-dark px-3 py-2 rounded-pill">@(Model.MedioCultivo?.Siglas ?? "N/A")</span>
+                </div>
+
+                <div class="col-md-6 mt-3">
+                    <p class="text-muted mb-1 fw-bold">Ubicación Física</p>
+                    <p class="fs-5 mb-0"><i class="bi bi-geo-alt me-2 text-danger"></i>@(Model.UbicacionFisica?.NombreCuerpo ?? "N/A")</p>
+                </div>
+                <div class="col-md-6 mt-3">
+                    <p class="text-muted mb-1 fw-bold">Responsable Asignado</p>
+                    <p class="fs-5 mb-0">
+                        @if (Model.Usuario != null)
+                        {
+                            <i class="bi bi-person-badge text-success me-2"></i>
+                            @(Model.Usuario.Nombres) @(Model.Usuario.Apellidos)
+                        }
+                        else
+                        {
+                            <span class="text-muted fst-italic">Sin responsable asignado</span>
+                        }
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Muestras Individuales -->
+    @{
+        var totalMuestras = Model.Muestras?.Count ?? 0;
+        var sanas = Model.Muestras?.Count(m => m.EstadoSalud == "Sano") ?? 0;
+        var porcentajeViabilidad = totalMuestras > 0 ? (int)((double)sanas / totalMuestras * 100) : 0;
+        
+        string colorViabilidad = porcentajeViabilidad >= 80 ? "bg-success" : (porcentajeViabilidad >= 50 ? "bg-warning" : "bg-danger");
+    }
+
+    <div class="card shadow-sm border-0 lims-card mb-4">
+        <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0 fw-bold"><i class="bi bi-grid-3x3-gap text-success me-2"></i>Muestras Individuales (@totalMuestras)</h5>
+            <div class="d-flex align-items-center">
+                <span class="me-2 fw-bold text-muted">Viabilidad del Lote:</span>
+                <div class="progress" style="width: 150px; height: 20px;">
+                    <div class="progress-bar @colorViabilidad" role="progressbar" style="width: @porcentajeViabilidad%;" aria-valuenow="@porcentajeViabilidad" aria-valuemin="0" aria-valuemax="100">@porcentajeViabilidad%</div>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Código</th>
+                            <th>Foto</th>
+                            <th>Fase Biológica</th>
+                            <th>Salud</th>
+                            <th>Sustrato</th>
+                            <th>Última Modif.</th>
+                            <th class="text-end pe-4">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Muestras == null || !Model.Muestras.Any())
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center py-4 text-muted">
+                                    <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                                    No hay muestras individuales registradas para este lote.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var muestra in Model.Muestras.OrderBy(m => m.CodigoMuestra))
+                            {
+                                <tr>
+                                    <td class="ps-4 fw-bold font-monospace">
+                                        @muestra.CodigoMuestra
+                                        @if (muestra.EstadoSustrato == "Vencido")
+                                        {
+                                            <span class="badge bg-danger ms-1" title="@(muestra.DiasDesdeUltimoCambioSustrato == 9999 ? "Sin registro de sustrato" : $"Sustrato vencido: {muestra.DiasDesdeUltimoCambioSustrato} días")"><i class="bi bi-droplet-fill"></i> Sustrato</span>
+                                        }
+                                        else if (muestra.EstadoSustrato == "Proximo")
+                                        {
+                                            <span class="badge bg-warning text-dark ms-1" title="Sustrato próximo a vencer: @muestra.DiasDesdeUltimoCambioSustrato días"><i class="bi bi-droplet-half"></i> Sustrato</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(muestra.UrlFotografia))
+                                        {
+                                            <a href="@muestra.UrlFotografia" target="_blank">
+                                                <img src="@muestra.UrlFotografia" alt="Foto" class="rounded" style="width: 40px; height: 40px; object-fit: cover;" />
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <div class="bg-light rounded d-flex align-items-center justify-content-center text-muted" style="width: 40px; height: 40px;">
+                                                <i class="bi bi-image"></i>
+                                            </div>
+                                        }
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border">@muestra.EstadoBiologico</span>
+                                    </td>
+                                    <td>
+                                        @{
+                                            var sBadgeClass = muestra.EstadoSustrato == "Vencido" ? "danger" :
+                                                              muestra.EstadoSustrato == "Proximo" ? "warning" : "success";
+                                            var sBadgeIcon = muestra.EstadoSustrato == "Vencido" ? "bi-droplet-fill" :
+                                                             muestra.EstadoSustrato == "Proximo" ? "bi-droplet-half" : "bi-droplet";
+                                            var sDias = muestra.DiasDesdeUltimoCambioSustrato == 9999 ? "Sin registro" : $"{muestra.DiasDesdeUltimoCambioSustrato}d";
+                                        }
+                                        <span class="badge bg-@sBadgeClass bg-opacity-75" title="@muestra.TipoSustrato">
+                                            <i class="bi @sBadgeIcon me-1"></i>@muestra.TipoSustrato (@sDias)
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @if (muestra.EstadoSalud == "Sano")
+                                        {
+                                            <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i> Sano</span>
+                                        }
+                                        else if (muestra.EstadoSalud == "Contaminado")
+                                        {
+                                            <span class="badge bg-warning text-dark"><i class="bi bi-exclamation-triangle me-1"></i> Contaminado</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i> Muerto</span>
+                                        }
+                                    </td>
+                                    <td>@muestra.UltimaModificacion.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td class="text-end pe-4">
+                                        @if (!User.IsInRole("Invitado"))
+                                        {
+                                            <a asp-controller="Muestras" asp-action="Edit" asp-route-id="@muestra.Id" class="btn btn-sm btn-outline-primary" title="Editar Muestra">
+                                                <i class="bi bi-pencil"></i> Editar
+                                            </a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

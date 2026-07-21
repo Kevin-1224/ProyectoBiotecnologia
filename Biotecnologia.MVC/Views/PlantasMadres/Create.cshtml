@@ -1,0 +1,398 @@
+@model Zoologico.Modelos.PlantaMadre
+@{
+    ViewData["Title"] = "Nueva Planta Madre";
+}
+
+<div class="mb-4">
+    <h1>Nueva Planta Madre</h1>
+    <p class="text-muted">Añada un espécimen fuente de invernadero para propagación clonal</p>
+</div>
+
+<div class="row">
+    <div class="col-md-10 col-12">
+        <div class="lims-card">
+            <form asp-action="Create" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3" style="font-size: 0.9rem;"></div>
+            <div class="mb-3">
+                <label asp-for="Id" class="form-label text-white-50">ID / Clave Primaria (Personalizable)</label>
+                <input asp-for="Id" class="form-control form-control-lg bg-dark text-white border-secondary" placeholder="Ej: ID-001" required />
+                <span asp-validation-for="Id" class="text-danger"></span>
+            </div>
+
+                <div class="form-group">
+                    <label asp-for="CodigoAsignado" class="form-label">Código Asignado</label>
+                    <input asp-for="CodigoAsignado" class="form-control" placeholder="Ej. PM-CAT-01" required />
+                    <span asp-validation-for="CodigoAsignado" class="text-danger" style="font-size: 0.85rem;"></span>
+                </div>
+
+                @* ════ CLASIFICACIÓN TAXONÓMICA EN CASCADA ════ *@
+                <div class="taxonomy-cascade-card mb-3">
+                    <div class="taxonomy-header">
+                        <i class="bi bi-diagram-3"></i>
+                        <span>Clasificación Taxonómica</span>
+                        <small class="text-muted ms-2">Seleccione nivel por nivel para encontrar la especie</small>
+                    </div>
+
+                    <div class="taxonomy-steps">
+
+                        @* Nivel 1: Dominio *@
+                        <div class="taxonomy-step" id="step-dominio">
+                            <div class="step-badge">1</div>
+                            <div class="step-content">
+                                <label class="form-label step-label">Dominio</label>
+                                <select id="sel-dominio" class="form-select tax-select">
+                                    <option value="">— Seleccione un dominio —</option>
+                                    @foreach (var d in (ViewBag.Dominios as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? Enumerable.Empty<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>()))
+                                    {
+                                        <option value="@d.Value">@d.Text</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="step-arrow"><i class="bi bi-chevron-right"></i></div>
+                        </div>
+
+                        @* Nivel 2: Reino *@
+                        <div class="taxonomy-step locked" id="step-reino">
+                            <div class="step-badge">2</div>
+                            <div class="step-content">
+                                <label class="form-label step-label">Reino</label>
+                                <select id="sel-reino" class="form-select tax-select" disabled>
+                                    <option value="">— Primero seleccione dominio —</option>
+                                </select>
+                            </div>
+                            <div class="step-arrow"><i class="bi bi-chevron-right"></i></div>
+                        </div>
+
+                        @* Nivel 3: Filo *@
+                        <div class="taxonomy-step locked" id="step-filo">
+                            <div class="step-badge">3</div>
+                            <div class="step-content">
+                                <label class="form-label step-label">Filo / División</label>
+                                <select id="sel-filo" class="form-select tax-select" disabled>
+                                    <option value="">— Primero seleccione reino —</option>
+                                </select>
+                            </div>
+                            <div class="step-arrow"><i class="bi bi-chevron-right"></i></div>
+                        </div>
+
+                        @* Nivel 4: Clase *@
+                        <div class="taxonomy-step locked" id="step-clase">
+                            <div class="step-badge">4</div>
+                            <div class="step-content">
+                                <label class="form-label step-label">Clase</label>
+                                <select id="sel-clase" class="form-select tax-select" disabled>
+                                    <option value="">— Primero seleccione filo —</option>
+                                </select>
+                            </div>
+                            <div class="step-arrow"><i class="bi bi-chevron-right"></i></div>
+                        </div>
+
+                        @* Nivel 5: Orden *@
+                        <div class="taxonomy-step locked" id="step-orden">
+                            <div class="step-badge">5</div>
+                            <div class="step-content">
+                                <label class="form-label step-label">Orden</label>
+                                <select id="sel-orden" class="form-select tax-select" disabled>
+                                    <option value="">— Primero seleccione clase —</option>
+                                </select>
+                            </div>
+                            <div class="step-arrow"><i class="bi bi-chevron-right"></i></div>
+                        </div>
+
+                        @* Nivel 6: Familia *@
+                        <div class="taxonomy-step locked" id="step-familia">
+                            <div class="step-badge">6</div>
+                            <div class="step-content">
+                                <label class="form-label step-label">Familia</label>
+                                <select id="sel-familia" class="form-select tax-select" disabled>
+                                    <option value="">— Primero seleccione orden —</option>
+                                </select>
+                            </div>
+                            <div class="step-arrow"><i class="bi bi-chevron-right"></i></div>
+                        </div>
+
+                        @* Nivel 7: Género *@
+                        <div class="taxonomy-step locked" id="step-genero">
+                            <div class="step-badge">7</div>
+                            <div class="step-content">
+                                <label class="form-label step-label">Género</label>
+                                <select id="sel-genero" class="form-select tax-select" disabled>
+                                    <option value="">— Primero seleccione familia —</option>
+                                </select>
+                            </div>
+                            <div class="step-arrow"><i class="bi bi-chevron-right"></i></div>
+                        </div>
+
+                        @* Nivel 8: Especie (campo real del form) *@
+                        <div class="taxonomy-step locked final-step" id="step-especie">
+                            <div class="step-badge final-badge">8</div>
+                            <div class="step-content">
+                                <label asp-for="IdEspecie" class="form-label step-label">
+                                    <strong>Especie</strong>
+                                    <span class="badge bg-success ms-1">Campo requerido</span>
+                                </label>
+                                <select asp-for="IdEspecie" id="sel-especie" class="form-select tax-select" disabled required>
+                                    <option value="">— Primero seleccione género —</option>
+                                </select>
+                                <span asp-validation-for="IdEspecie" class="text-danger" style="font-size: 0.85rem;"></span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    @* Resumen de la clasificación seleccionada *@
+                    <div id="taxonomy-summary" class="taxonomy-summary d-none">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        <span id="summary-text"></span>
+                    </div>
+                </div>
+
+                
+
+                <div class="form-group">
+                    <label class="form-label">Evidencia Fotográfica (Sube un archivo)</label>
+                    <input type="file" name="fotoUpload" class="form-control" accept="image/*" />
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="EstadoFitosanitario" class="form-label">Estado Fitosanitario</label>
+                    <select asp-for="EstadoFitosanitario" class="form-select" required>
+                        <option value="Sano" selected>Sano</option>
+                        <option value="Bajo Monitoreo">Bajo Monitoreo</option>
+                        <option value="Límite Ciclos">Límite Ciclos</option>
+                    </select>
+                    <span asp-validation-for="EstadoFitosanitario" class="text-danger" style="font-size: 0.85rem;"></span>
+                </div>
+
+                <div class="form-group mt-3">
+                    <label asp-for="TipoExplante" class="form-label">Tipo de Explante (Opcional)</label>
+                    <input asp-for="TipoExplante" class="form-control" placeholder="Ej. Semilla, Yema, Hoja..." />
+                    <span asp-validation-for="TipoExplante" class="text-danger" style="font-size: 0.85rem;"></span>
+                </div>
+
+                <div class="form-group mt-3">
+                    <label asp-for="Origen" class="form-label">Origen de la Planta (Opcional)</label>
+                    <input asp-for="Origen" class="form-control" placeholder="Ej. Páramo El Ángel, Donación..." />
+                    <span asp-validation-for="Origen" class="text-danger" style="font-size: 0.85rem;"></span>
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Guardar Planta Madre</button>
+                    <a asp-action="Index" class="btn btn-secondary"><i class="bi bi-x-circle"></i> Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .taxonomy-cascade-card {
+        border: 1px solid rgba(var(--bs-success-rgb), 0.3);
+        border-radius: 12px;
+        overflow: hidden;
+        background: linear-gradient(135deg, rgba(var(--bs-success-rgb), 0.03) 0%, rgba(var(--bs-info-rgb), 0.03) 100%);
+    }
+    .taxonomy-header {
+        background: linear-gradient(135deg, rgba(var(--bs-success-rgb), 0.12) 0%, rgba(var(--bs-info-rgb), 0.08) 100%);
+        padding: 12px 18px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border-bottom: 1px solid rgba(var(--bs-success-rgb), 0.2);
+    }
+    .taxonomy-steps {
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    .taxonomy-step {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 14px;
+        border-radius: 10px;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        transition: all 0.3s ease;
+    }
+    .taxonomy-step.locked { opacity: 0.45; pointer-events: none; }
+    .taxonomy-step.active { opacity: 1; pointer-events: all; border-color: rgba(var(--bs-success-rgb), 0.4); background: rgba(var(--bs-success-rgb), 0.06); }
+    .taxonomy-step.completed { opacity: 1; pointer-events: all; border-color: rgba(var(--bs-success-rgb), 0.5); background: rgba(var(--bs-success-rgb), 0.08); }
+    .taxonomy-step.final-step { border: 2px solid rgba(var(--bs-success-rgb), 0.5); background: rgba(var(--bs-success-rgb), 0.05); }
+    .taxonomy-step.final-step.active { border-color: var(--bs-success); background: rgba(var(--bs-success-rgb), 0.12); box-shadow: 0 0 0 3px rgba(var(--bs-success-rgb), 0.15); }
+    .step-badge { width: 28px; height: 28px; border-radius: 50%; background: rgba(var(--bs-secondary-rgb), 0.4); color: var(--bs-body-color); display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; flex-shrink: 0; transition: all 0.3s ease; }
+    .taxonomy-step.active .step-badge, .taxonomy-step.completed .step-badge { background: var(--bs-success); color: #fff; }
+    .final-badge { background: rgba(var(--bs-success-rgb), 0.3) !important; }
+    .taxonomy-step.active .final-badge { background: var(--bs-success) !important; }
+    .step-content { flex: 1; }
+    .step-label { margin-bottom: 4px; font-size: 0.82rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--bs-secondary-color); }
+    .taxonomy-step.active .step-label, .taxonomy-step.completed .step-label { color: var(--bs-body-color); }
+    .step-arrow { color: rgba(var(--bs-secondary-rgb), 0.4); font-size: 0.85rem; }
+    .taxonomy-step:last-child .step-arrow { display: none; }
+    .tax-select { font-size: 0.9rem; }
+    .taxonomy-summary { margin: 0 16px 16px; padding: 10px 14px; background: rgba(var(--bs-success-rgb), 0.1); border: 1px solid rgba(var(--bs-success-rgb), 0.3); border-radius: 8px; font-size: 0.85rem; font-style: italic; }
+</style>
+
+<script>
+(function () {
+    'use strict';
+    var baseUrl = '/PlantasMadres/';
+
+    var steps = {
+        dominio:  { sel: document.getElementById('sel-dominio'),  step: document.getElementById('step-dominio')  },
+        reino:    { sel: document.getElementById('sel-reino'),    step: document.getElementById('step-reino')    },
+        filo:     { sel: document.getElementById('sel-filo'),     step: document.getElementById('step-filo')     },
+        clase:    { sel: document.getElementById('sel-clase'),    step: document.getElementById('step-clase')    },
+        orden:    { sel: document.getElementById('sel-orden'),    step: document.getElementById('step-orden')    },
+        familia:  { sel: document.getElementById('sel-familia'),  step: document.getElementById('step-familia')  },
+        genero:   { sel: document.getElementById('sel-genero'),   step: document.getElementById('step-genero')   },
+        especie:  { sel: document.getElementById('sel-especie'),  step: document.getElementById('step-especie')  }
+    };
+
+    var summaryDiv  = document.getElementById('taxonomy-summary');
+    var summaryText = document.getElementById('summary-text');
+    var levels = ['dominio', 'reino', 'filo', 'clase', 'orden', 'familia', 'genero', 'especie'];
+
+    function activateStep(name) {
+        steps[name].step.classList.remove('locked');
+        steps[name].step.classList.add('active');
+    }
+
+    function lockFrom(levelName) {
+        var idx = levels.indexOf(levelName);
+        for (var i = idx; i < levels.length; i++) {
+            var s = steps[levels[i]];
+            s.sel.innerHTML = '<option value="">— Seleccione primero —</option>';
+            s.sel.disabled = true;
+            s.step.classList.remove('active', 'completed');
+            s.step.classList.add('locked');
+        }
+        summaryDiv.classList.add('d-none');
+    }
+
+    function completeStep(name) {
+        steps[name].step.classList.remove('active');
+        steps[name].step.classList.add('completed');
+    }
+
+    function fetchOptions(url, selectEl, stepToActivate, labelField, defaultPrompt) {
+        selectEl.innerHTML = '<option value="">Cargando...</option>';
+        fetch(url)
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                selectEl.innerHTML = '<option value="">— ' + defaultPrompt + ' —</option>';
+                var arr = Array.isArray(data) ? data : [];
+                arr.forEach(function(item) {
+                    var opt = document.createElement('option');
+                    opt.value = item.id;
+                    if (item.nombreCientifico) {
+                        opt.textContent = item.nombreCientifico + ' (' + (item.nombreComun || '') + ')';
+                    } else {
+                        opt.textContent = item[labelField];
+                    }
+                    selectEl.appendChild(opt);
+                });
+                selectEl.disabled = false;
+                if (stepToActivate) activateStep(stepToActivate);
+            })
+            .catch(function() {
+                selectEl.innerHTML = '<option value="">Error al cargar</option>';
+            });
+    }
+
+    function updateSummary() {
+        var parts = [];
+        ['dominio','reino','filo','clase','orden','familia','genero'].forEach(function(k) {
+            if (steps[k].sel.value) {
+                var idx2 = steps[k].sel.selectedIndex;
+                if (idx2 >= 0) parts.push(steps[k].sel.options[idx2].text);
+            }
+        });
+        if (steps.especie.sel.value) {
+            var eIdx = steps.especie.sel.selectedIndex;
+            var eTxt = eIdx >= 0 ? steps.especie.sel.options[eIdx].text : '';
+            summaryText.innerHTML = '<strong>' + parts.join(' \u203a ') + '</strong> \u203a <em>' + eTxt + '</em>';
+            summaryDiv.classList.remove('d-none');
+        } else {
+            summaryDiv.classList.add('d-none');
+        }
+    }
+
+    // Activar primer nivel
+    activateStep('dominio');
+
+    // Eventos de cascada
+    steps.dominio.sel.addEventListener('change', function () {
+        lockFrom('reino');
+        if (!this.value) return;
+        completeStep('dominio');
+        fetchOptions(baseUrl + 'GetReinosByDominio?dominioId=' + this.value,
+            steps.reino.sel, 'reino', 'nombreReino', 'Seleccione un reino');
+    });
+
+    steps.reino.sel.addEventListener('change', function () {
+        lockFrom('filo');
+        if (!this.value) return;
+        completeStep('reino');
+        fetchOptions(baseUrl + 'GetFilosByReino?reinoId=' + this.value,
+            steps.filo.sel, 'filo', 'nombreFilo', 'Seleccione un filo');
+    });
+
+    steps.filo.sel.addEventListener('change', function () {
+        lockFrom('clase');
+        if (!this.value) return;
+        completeStep('filo');
+        fetchOptions(baseUrl + 'GetClasesByFilo?filoId=' + this.value,
+            steps.clase.sel, 'clase', 'nombreClase', 'Seleccione una clase');
+    });
+
+    steps.clase.sel.addEventListener('change', function () {
+        lockFrom('orden');
+        if (!this.value) return;
+        completeStep('clase');
+        fetchOptions(baseUrl + 'GetOrdenesByClase?claseId=' + this.value,
+            steps.orden.sel, 'orden', 'nombreOrden', 'Seleccione un orden');
+    });
+
+    steps.orden.sel.addEventListener('change', function () {
+        lockFrom('familia');
+        if (!this.value) return;
+        completeStep('orden');
+        fetchOptions(baseUrl + 'GetFamiliasByOrden?ordenId=' + this.value,
+            steps.familia.sel, 'familia', 'nombreFamilia', 'Seleccione una familia');
+    });
+
+    steps.familia.sel.addEventListener('change', function () {
+        lockFrom('genero');
+        if (!this.value) return;
+        completeStep('familia');
+        fetchOptions(baseUrl + 'GetGenerosByFamilia?familiaId=' + this.value,
+            steps.genero.sel, 'genero', 'nombreGenero', 'Seleccione un género');
+    });
+
+    steps.genero.sel.addEventListener('change', function () {
+        lockFrom('especie');
+        if (!this.value) return;
+        completeStep('genero');
+        fetchOptions(baseUrl + 'GetEspeciesByGenero?generoId=' + this.value,
+            steps.especie.sel, 'especie', 'nombreCientifico', 'Seleccione una especie');
+    });
+
+    steps.especie.sel.addEventListener('change', function () {
+        if (this.value) {
+            completeStep('especie');
+            updateSummary();
+        } else {
+            steps.especie.step.classList.remove('completed');
+            steps.especie.step.classList.add('active');
+            summaryDiv.classList.add('d-none');
+        }
+    });
+
+})();
+</script>
+

@@ -1,0 +1,284 @@
+@{
+    ViewData["Title"] = "Panel LIMS";
+    var recentLogs = ViewBag.RecentLogs as List<Zoologico.Modelos.Bitacora> ?? new List<Zoologico.Modelos.Bitacora>();
+    var calendarEventsJson = ViewBag.CalendarEventsJson as string ?? "[]";
+    var alertasUrgentesJson = ViewBag.AlertasUrgentesJson as string ?? "[]";
+    var totalAlertas = ViewBag.TotalAlertasUrgentes ?? 0;
+}
+
+<div class="mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+        <h1 class="mb-1 text-dark fw-bold">Panel Principal - BIO UTN</h1>
+        <p class="text-muted mb-0">Sistema de Control de Propagación de Especies In-Vitro</p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        @if ((int)totalAlertas > 0)
+        {
+            <button class="btn btn-danger btn-sm d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#modalAlertasSustrato">
+                <i class="bi bi-bell-fill"></i>
+                <span>@totalAlertas alerta@((int)totalAlertas > 1 ? "s" : "") de sustrato</span>
+            </button>
+        }
+        <div class="d-flex align-items-center gap-2 bg-white px-3 py-2 rounded border" style="font-size: 0.9rem;">
+            <i class="bi bi-calendar3 text-success"></i>
+            <span class="text-secondary">Fecha Laboratorio:</span>
+            <strong class="text-dark">@DateTime.Now.ToString("dd MMMM, yyyy")</strong>
+        </div>
+    </div>
+</div>
+
+@* LIMS KPI Cards *@
+<div class="stats-grid mb-4">
+    <div class="lims-card stat-card">
+        <div class="stat-icon green">
+            <i class="bi bi-flower1"></i>
+        </div>
+        <div class="stat-values">
+            <span class="stat-value text-dark">@ViewBag.TotalMothers</span>
+            <span class="stat-label">Plantas Madre</span>
+        </div>
+    </div>
+
+    <div class="lims-card stat-card">
+        <div class="stat-icon blue">
+            <i class="bi bi-flask"></i>
+        </div>
+        <div class="stat-values">
+            <span class="stat-value text-dark">@ViewBag.TotalLotes</span>
+            <span class="stat-label">Lotes Cultivo</span>
+        </div>
+    </div>
+
+    <div class="lims-card stat-card">
+        <div class="stat-icon orange">
+            <i class="bi bi-diagram-3"></i>
+        </div>
+        <div class="stat-values">
+            <span class="stat-value text-dark">@ViewBag.TotalEspecies</span>
+            <span class="stat-label">Especies</span>
+        </div>
+    </div>
+
+    <div class="lims-card stat-card">
+        <div class="stat-icon red">
+            <i class="bi bi-journal-bookmark"></i>
+        </div>
+        <div class="stat-values">
+            <span class="stat-value text-dark">@ViewBag.TotalProyectos</span>
+            <span class="stat-label">Proyectos</span>
+        </div>
+    </div>
+</div>
+
+@* Calendario de cambios de sustrato *@
+<div class="lims-card mb-4">
+    <div class="card-header border-bottom mb-3 pb-2 d-flex justify-content-between align-items-center bg-transparent">
+        <h5 class="mb-0 text-dark fw-bold"><i class="bi bi-calendar-event text-success me-2"></i>Calendario de Cambios de Sustrato</h5>
+        <div class="d-flex gap-2 align-items-center" style="font-size:0.82rem;">
+            <span class="badge bg-danger px-2 py-1">Vencido (&ge;14 días)</span>
+            <span class="badge bg-warning text-dark px-2 py-1">Próximo (7-13 días)</span>
+            <span class="badge bg-success px-2 py-1">OK (&lt;7 días)</span>
+        </div>
+    </div>
+    <div id="sustrato-calendar" style="min-height: 450px;"></div>
+</div>
+
+@* Timeline de actividad *@
+<div class="row gx-4">
+    <div class="col-lg-12">
+        <div class="lims-card h-100">
+            <div class="card-header border-bottom mb-3 pb-2 d-flex justify-content-between align-items-center bg-transparent">
+                <h5 class="mb-0 text-dark fw-bold"><i class="bi bi-clock-history me-2 text-primary"></i>Actividad Reciente del LIMS</h5>
+            </div>
+            
+            <div class="timeline">
+                @if (recentLogs.Any())
+                {
+                    foreach (var log in recentLogs)
+                    {
+                        var actionColor = log.Accion switch
+                        {
+                            "CREATE" => "success",
+                            "UPDATE" => "primary",
+                            "DELETE" => "danger",
+                            "Cambio de Estado" => "warning",
+                            _ => "secondary"
+                        };
+                        var icon = log.Accion switch
+                        {
+                            "CREATE" => "bi-plus-circle-fill",
+                            "UPDATE" => "bi-pencil-fill",
+                            "DELETE" => "bi-trash-fill",
+                            "Cambio de Estado" => "bi-arrow-left-right",
+                            _ => "bi-info-circle-fill"
+                        };
+
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-@actionColor bg-opacity-10 text-@actionColor">
+                                <i class="bi @icon"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <strong class="text-dark">@log.TablaAfectada</strong>
+                                    <small class="text-muted">
+                                        @{
+                                            var timeSpan = DateTime.UtcNow - log.FechaHora;
+                                            if (timeSpan.TotalMinutes < 60)
+                                            {
+                                                <text>Hace @((int)timeSpan.TotalMinutes) min</text>
+                                            }
+                                            else if (timeSpan.TotalHours < 24)
+                                            {
+                                                <text>Hace @((int)timeSpan.TotalHours) horas</text>
+                                            }
+                                            else
+                                            {
+                                                @log.FechaHora.ToString("dd/MM/yy HH:mm")
+                                            }
+                                        }
+                                    </small>
+                                </div>
+                                <p class="mb-1 text-secondary" style="font-size: 0.95rem;">
+                                    Registro <span class="badge bg-light text-dark border">#@log.RegistroId</span> modificado por 
+                                    <span class="text-dark fw-semibold">@log.Usuario</span>
+                                </p>
+                                @if (!string.IsNullOrEmpty(log.Detalles))
+                                {
+                                    <div class="bg-light p-2 rounded mt-2 border" style="font-size: 0.85rem; font-family: monospace; white-space: pre-wrap; overflow-x: auto; max-height: 100px;">@log.Detalles</div>
+                                }
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="text-center text-muted py-5">
+                        <i class="bi bi-clock text-light" style="font-size: 3rem;"></i>
+                        <p class="mt-2">No hay actividad reciente registrada en el sistema.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Modal de alertas urgentes de sustrato *@
+<div class="modal fade" id="modalAlertasSustrato" tabindex="-1" aria-labelledby="modalAlertasSustratoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title fw-bold" id="modalAlertasSustratoLabel">
+                    <i class="bi bi-exclamation-octagon-fill me-2"></i>Alertas de Cambio de Sustrato
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-0">
+                <div class="alert alert-warning m-3 mb-0 d-flex align-items-center gap-2" role="alert">
+                    <i class="bi bi-info-circle-fill"></i>
+                    <span>Las siguientes muestras tienen su sustrato vencido (&ge;14 días). Por favor realizar el cambio a la brevedad.</span>
+                </div>
+                <div class="table-responsive mt-3">
+                    <table class="table table-hover align-middle mb-0" id="tablaAlertasSustrato">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Muestra</th>
+                                <th>Sustrato Actual</th>
+                                <th>Días sin cambio</th>
+                                <th class="text-end pe-4">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyAlertas">
+                            <tr><td colspan="4" class="text-center text-muted py-3">Cargando...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.css" rel="stylesheet">
+}
+
+@section Scripts {
+    @* FullCalendar v6 *@
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/locales/es.global.min.js"></script>
+
+    <script>
+        // ---- Datos desde el servidor ----
+        var rawEvents  = @Html.Raw(calendarEventsJson);
+        var rawAlertas = @Html.Raw(alertasUrgentesJson);
+
+        // ---- Convertir a eventos FullCalendar ----
+        var fcEvents = rawEvents.map(function(m) {
+            var color = m.estado === 'Vencido'  ? '#dc3545' :
+                        m.estado === 'Proximo'  ? '#ffc107' : '#198754';
+            var textColor = m.estado === 'Proximo' ? '#212529' : '#ffffff';
+            return {
+                id:    m.id,
+                title: m.title + ' (' + m.sustrato + ')',
+                date:  m.fechaProximoCambio,
+                color: color,
+                textColor: textColor,
+                extendedProps: { loteId: m.loteId, estado: m.estado, dias: m.dias }
+            };
+        });
+
+        // ---- Inicializar Calendario ----
+        document.addEventListener('DOMContentLoaded', function() {
+            var calEl = document.getElementById('sustrato-calendar');
+            var calendar = new FullCalendar.Calendar(calEl, {
+                locale: 'es',
+                initialView: 'dayGridMonth',
+                headerToolbar: {
+                    left:   'prev,next today',
+                    center: 'title',
+                    right:  'dayGridMonth,listWeek'
+                },
+                events: fcEvents,
+                eventClick: function(info) {
+                    var loteId = info.event.extendedProps.loteId;
+                    var muId   = info.event.id;
+                    window.location.href = '/Muestras/Edit/' + muId;
+                },
+                eventDidMount: function(info) {
+                    info.el.title = 'Próximo cambio: ' + info.event.startStr +
+                                    '\nEstado: ' + info.event.extendedProps.estado +
+                                    '\nDías transcurridos: ' + info.event.extendedProps.dias;
+                },
+                height: 460,
+                buttonText: { today: 'Hoy', month: 'Mes', list: 'Lista' }
+            });
+            calendar.render();
+
+            // ---- Llenar tabla del modal ----
+            var tbody = document.getElementById('tbodyAlertas');
+            if (rawAlertas.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center text-success py-3"><i class="bi bi-check-circle-fill me-1"></i>No hay muestras con sustrato vencido.</td></tr>';
+            } else {
+                tbody.innerHTML = rawAlertas.map(function(a) {
+                    var diasText = a.dias === 9999 ? 'Sin registro' : a.dias + ' días';
+                    return '<tr>' +
+                        '<td class="ps-4 fw-bold font-monospace">' + a.codigo + '</td>' +
+                        '<td>' + a.sustrato + '</td>' +
+                        '<td><span class="badge bg-danger">' + diasText + '</span></td>' +
+                        '<td class="text-end pe-4"><a href="/Muestras/Edit/' + a.id + '" class="btn btn-sm btn-danger"><i class="bi bi-droplet-fill me-1"></i>Ir a muestra</a></td>' +
+                        '</tr>';
+                }).join('');
+            }
+
+            // ---- Mostrar modal automáticamente si hay alertas urgentes (1 vez por sesión) ----
+            var totalAlertas = rawAlertas.length;
+            if (totalAlertas > 0 && !sessionStorage.getItem('alertasSustratoMostradas')) {
+                sessionStorage.setItem('alertasSustratoMostradas', '1');
+                var modal = new bootstrap.Modal(document.getElementById('modalAlertasSustrato'));
+                setTimeout(function() { modal.show(); }, 800);
+            }
+        });
+    </script>
+}

@@ -1,0 +1,79 @@
+@model Zoologico.Modelos.Proyecto
+@{
+    ViewData["Title"] = "Nuevo Proyecto";
+}
+
+<div class="mb-4">
+    <h1>Nuevo Proyecto</h1>
+    <p class="text-muted">Añada un nuevo proyecto de investigación o propagación</p>
+</div>
+
+<div class="row">
+    <div class="col-md-8 col-12">
+        <div class="lims-card">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3" style="font-size: 0.9rem;"></div>
+            <div class="mb-3">
+                <label asp-for="Id" class="form-label text-white-50">ID / Clave Primaria (Personalizable)</label>
+                <input asp-for="Id" class="form-control form-control-lg bg-dark text-white border-secondary" placeholder="Ej: ID-001" required />
+                <span asp-validation-for="Id" class="text-danger"></span>
+            </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="NombreProyecto" class="form-label">Nombre del Proyecto</label>
+                    <input asp-for="NombreProyecto" class="form-control" placeholder="Ej. Propagación de Orquídeas Nativas" required />
+                    <span asp-validation-for="NombreProyecto" class="text-danger" style="font-size: 0.85rem;"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="Descripcion" class="form-label">Descripción</label>
+                    <textarea asp-for="Descripcion" class="form-control" rows="3" required placeholder="Objetivos y metas del proyecto..."></textarea>
+                    <span asp-validation-for="Descripcion" class="text-danger" style="font-size: 0.85rem;"></span>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6 form-group">
+                        <label asp-for="TipoProyecto" class="form-label">Tipo de Proyecto</label>
+                        <select asp-for="TipoProyecto" class="form-select" required>
+                            <option value="">-- Seleccione un tipo --</option>
+                            <option value="Propagación Clonal">Propagación Clonal</option>
+                            <option value="Investigación de Semillas">Investigación de Semillas</option>
+                            <option value="Conservación ex situ">Conservación ex situ</option>
+                            <option value="Mejora Genética">Mejora Genética</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                        <span asp-validation-for="TipoProyecto" class="text-danger" style="font-size: 0.85rem;"></span>
+                    </div>
+                    <div class="col-md-6 form-group">
+                        <label asp-for="Estado" class="form-label">Estado Inicial</label>
+                        <select asp-for="Estado" class="form-select" required>
+                            <option value="Activo" selected>Activo</option>
+                            <option value="Planificación">Planificación</option>
+                            <option value="Pausado">Pausado</option>
+                        </select>
+                        <span asp-validation-for="Estado" class="text-danger" style="font-size: 0.85rem;"></span>
+                    </div>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-md-6 form-group">
+                        <label asp-for="FechaInicio" class="form-label">Fecha de Inicio</label>
+                        <input asp-for="FechaInicio" type="date" class="form-control" required />
+                        <span asp-validation-for="FechaInicio" class="text-danger" style="font-size: 0.85rem;"></span>
+                    </div>
+                    <div class="col-md-6 form-group">
+                        <label asp-for="FechaFin" class="form-label">Fecha de Fin (Opcional)</label>
+                        <input asp-for="FechaFin" type="date" class="form-control" />
+                        <span asp-validation-for="FechaFin" class="text-danger" style="font-size: 0.85rem;"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Guardar Proyecto</button>
+                    <a asp-action="Index" class="btn btn-secondary"><i class="bi bi-x-circle"></i> Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,54 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36203.30
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Biotecnologia.Modelos", "Biotecnologia.Modelos\Biotecnologia.Modelos.csproj", "{4323C357-BF68-48A4-9AEE-4F462E399121}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Biotecnologia.API", "Biotecnologia.Api\Biotecnologia.Api.csproj", "{B0B85FC5-A803-4C93-A288-998F8AF785D3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Biotecnologia.ApiTest", "Biotecnologia.ApiTest\Biotecnologia.ApiTest.csproj", "{7E89171D-9098-48C5-A020-69845C7C5817}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Elementos de la solución", "Elementos de la solución", "{D107F4C8-89CC-BEA8-D3D7-CA6B7733353D}"
+	ProjectSection(SolutionItems) = preProject
+		Dockerfile = Dockerfile
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Biotecnologia.ApiConsumer", "Biotecnologia.ApiConsumer\Biotecnologia.ApiConsumer.csproj", "{7965476D-9498-465E-BB4C-C7A66AEB8080}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Biotecnologia.MVC", "Biotecnologia.MVC\Biotecnologia.MVC.csproj", "{7704F9A9-9E4F-4263-8593-0A40FFF13778}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{4323C357-BF68-48A4-9AEE-4F462E399121}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4323C357-BF68-48A4-9AEE-4F462E399121}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4323C357-BF68-48A4-9AEE-4F462E399121}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4323C357-BF68-48A4-9AEE-4F462E399121}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B0B85FC5-A803-4C93-A288-998F8AF785D3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B0B85FC5-A803-4C93-A288-998F8AF785D3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B0B85FC5-A803-4C93-A288-998F8AF785D3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B0B85FC5-A803-4C93-A288-998F8AF785D3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7E89171D-9098-48C5-A020-69845C7C5817}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7E89171D-9098-48C5-A020-69845C7C5817}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7E89171D-9098-48C5-A020-69845C7C5817}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7E89171D-9098-48C5-A020-69845C7C5817}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7965476D-9498-465E-BB4C-C7A66AEB8080}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7965476D-9498-465E-BB4C-C7A66AEB8080}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7965476D-9498-465E-BB4C-C7A66AEB8080}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7965476D-9498-465E-BB4C-C7A66AEB8080}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7704F9A9-9E4F-4263-8593-0A40FFF13778}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7704F9A9-9E4F-4263-8593-0A40FFF13778}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7704F9A9-9E4F-4263-8593-0A40FFF13778}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7704F9A9-9E4F-4263-8593-0A40FFF13778}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {53E9BD11-85E2-4DB0-B6F6-1B08053FE388}
+	EndGlobalSection
+EndGlobal

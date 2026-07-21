@@ -1,0 +1,119 @@
+@model Zoologico.Modelos.LoteCultivo
+
+@{
+    ViewData["Title"] = "Editar Lote de Propagación";
+    Layout = "_Layout";
+}
+
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold text-dark mb-0"><i class="bi bi-pencil-square text-primary me-2"></i>Editar Lote de Propagación</h2>
+            <p class="text-muted">Actualiza los datos del proceso in vitro (trazabilidad, fase, medio).</p>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 lims-card">
+        <div class="card-body p-4">
+            <form asp-action="Edit" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                <input type="hidden" asp-for="Id" />
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="IdPlantaMadre" class="form-label fw-bold">Planta Madre (Origen)</label>
+                        <select asp-for="IdPlantaMadre" class="form-select" asp-items="ViewBag.PlantasMadre">
+                            <option value="">-- Seleccione una Planta Madre --</option>
+                        </select>
+                        <span asp-validation-for="IdPlantaMadre" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="CodigoTrazabilidad" class="form-label fw-bold">Código de Trazabilidad</label>
+                        <input asp-for="CodigoTrazabilidad" class="form-control" />
+                        <span asp-validation-for="CodigoTrazabilidad" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="IdProyecto" class="form-label fw-bold">Proyecto Asociado</label>
+                        <select asp-for="IdProyecto" class="form-select" asp-items="ViewBag.Proyectos">
+                            <option value="">-- Seleccione un Proyecto --</option>
+                        </select>
+                        <span asp-validation-for="IdProyecto" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="FechaSiembra" class="form-label fw-bold">Fecha de Siembra</label>
+                        <input asp-for="FechaSiembra" class="form-control" type="date" value="@Model.FechaSiembra.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="FechaSiembra" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="NumeroRepique" class="form-label fw-bold">Número de Repique</label>
+                        <input asp-for="NumeroRepique" class="form-control" type="number" min="1" />
+                        <span asp-validation-for="NumeroRepique" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="IdMedioCultivo" class="form-label fw-bold">Medio de Cultivo</label>
+                        <select asp-for="IdMedioCultivo" class="form-select" asp-items="ViewBag.MediosCultivo">
+                            <option value="">-- Medio --</option>
+                        </select>
+                        <span asp-validation-for="IdMedioCultivo" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="IdUbicacionFisica" class="form-label fw-bold">Ubicación Física</label>
+                        <select asp-for="IdUbicacionFisica" class="form-select" asp-items="ViewBag.Ubicaciones">
+                            <option value="">-- Ubicación --</option>
+                        </select>
+                        <span asp-validation-for="IdUbicacionFisica" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="IdFaseCultivo" class="form-label fw-bold">Fase de Cultivo</label>
+                        <select asp-for="IdFaseCultivo" class="form-select" asp-items="ViewBag.Fases">
+                            <option value="">-- Fase --</option>
+                        </select>
+                        <span asp-validation-for="IdFaseCultivo" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="IdTipoCultivo" class="form-label fw-bold">Tipo de Cultivo</label>
+                        <select asp-for="IdTipoCultivo" class="form-select" asp-items="ViewBag.Tipos">
+                            <option value="">-- Tipo --</option>
+                        </select>
+                        <span asp-validation-for="IdTipoCultivo" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="UsuarioId" class="form-label fw-bold">Responsable</label>
+                        @if (User.IsInRole("Tesista"))
+                        {
+                            <select asp-for="UsuarioId" class="form-select" asp-items="ViewBag.Usuarios" disabled>
+                                <option value="">-- Seleccione Responsable --</option>
+                            </select>
+                            <input type="hidden" asp-for="UsuarioId" />
+                        }
+                        else
+                        {
+                            <select asp-for="UsuarioId" class="form-select" asp-items="ViewBag.Usuarios">
+                                <option value="">-- Seleccione Responsable --</option>
+                            </select>
+                        }
+                        <span asp-validation-for="UsuarioId" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-top d-flex justify-content-end gap-2">
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i> Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

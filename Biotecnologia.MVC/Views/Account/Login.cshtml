@@ -1,0 +1,63 @@
+@{
+    ViewData["Title"] = "Iniciar Sesión";
+    Layout = "_Layout";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5 col-lg-4">
+        <div class="card shadow-sm border-0 lims-card">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <div class="mb-3">
+                        <i class="bi bi-shield-lock text-success" style="font-size: 3rem;"></i>
+                    </div>
+                    <h2 class="fw-bold text-dark">LIMS BIO-UTN</h2>
+                    <p class="text-muted">Inicia sesión en tu cuenta</p>
+                </div>
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="alert alert-danger" role="alert">
+                        @Html.ValidationSummary(false, "", new { @class = "mb-0" })
+                    </div>
+                }
+
+                <form asp-action="Login" asp-controller="Account" method="post">
+                    <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+                    
+                    <div class="mb-3">
+                        <label for="email" class="form-label text-secondary fw-semibold">Correo Electrónico</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="bi bi-envelope"></i></span>
+                            <input type="email" class="form-control border-start-0" id="email" name="email" required placeholder="tu@correo.com">
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label for="password" class="form-label text-secondary fw-semibold">Contraseña</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="bi bi-key"></i></span>
+                            <input type="password" class="form-control border-start-0" id="password" name="password" required placeholder="••••••••">
+                        </div>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg">Entrar al Sistema</button>
+                    </div>
+                </form>
+
+                <div class="mt-4 text-center">
+                    <hr class="text-muted" />
+                    <p class="text-muted small mb-3">¿Eres visitante?</p>
+                    <form asp-action="LoginInvitado" asp-controller="Account" method="post">
+                        <button type="submit" class="btn btn-outline-secondary btn-sm rounded-pill px-4">
+                            Ingresar como Invitado
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center mt-4 text-muted small">
+            &copy; @DateTime.Now.Year - LIMS Biología UTN
+        </div>
+    </div>
+</div>

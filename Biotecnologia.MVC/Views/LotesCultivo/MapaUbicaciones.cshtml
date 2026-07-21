@@ -1,0 +1,124 @@
+@{
+    ViewData["Title"] = "Mapa de Anaqueles";
+    
+    var ubicaciones = ViewBag.Ubicaciones as List<Zoologico.Modelos.UbicacionFisica> ?? new List<Zoologico.Modelos.UbicacionFisica>();
+    var lotes = ViewBag.Lotes as List<Zoologico.Modelos.LoteCultivo> ?? new List<Zoologico.Modelos.LoteCultivo>();
+
+    // Grouping by NombreCuerpo (e.g., A, B, C...) to form anaqueles
+    var cuerpos = ubicaciones.Select(u => u.NombreCuerpo).Distinct().OrderBy(c => c).ToList();
+    
+    // Group them into Anaquel 1 (A-F) and Anaquel 2 (H-P) as per the drawing, or just display them all nicely
+    var anaquel1 = cuerpos.Where(c => string.Compare(c, "G") < 0).ToList();
+    var anaquel2 = cuerpos.Where(c => string.Compare(c, "G") >= 0).ToList();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-0 text-gray-800"><i class="bi bi-grid-3x3 text-primary me-2"></i>Mapa de Ubicaciones Físicas</h1>
+        <p class="text-muted mb-0">Visualización de Anaqueles y Pisos</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Volver a Lotes
+    </a>
+</div>
+
+<div class="row">
+    @foreach (var anaquelGroup in new[] { new { Titulo = "Anaquel 1", Cuerpos = anaquel1 }, new { Titulo = "Anaquel 2", Cuerpos = anaquel2 } })
+    {
+        @if(anaquelGroup.Cuerpos.Any())
+        {
+            <div class="col-12 mb-5">
+                <div class="card shadow-sm lims-card border-0">
+                    <div class="card-header bg-white border-bottom">
+                        <h4 class="mb-0 fw-bold">@anaquelGroup.Titulo</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="anaquel-grid">
+                            @foreach (var cuerpo in anaquelGroup.Cuerpos)
+                            {
+                                <div class="cuerpo-col">
+                                    <h5 class="text-center mb-3 fw-bold bg-light py-2 rounded">Cuerpo @cuerpo</h5>
+                                    
+                                    @{
+                                        var pisosEnCuerpo = ubicaciones.Where(u => u.NombreCuerpo == cuerpo).OrderByDescending(u => u.NumeroPiso).ToList();
+                                    }
+                                    
+                                    <div class="d-flex flex-column gap-2">
+                                        @foreach (var piso in pisosEnCuerpo)
+                                        {
+                                            var lotesEnPiso = lotes.Where(l => l.IdUbicacionFisica == piso.Id).ToList();
+                                            var isOccupied = lotesEnPiso.Any();
+                                            
+                                            <div class="piso-box @(isOccupied ? "occupied" : "empty")">
+                                                <div class="piso-header d-flex justify-content-between">
+                                                    <span class="fw-bold">Piso @piso.NumeroPiso</span>
+                                                    <span class="badge @(isOccupied ? "bg-primary" : "bg-secondary")">
+                                                        @(isOccupied ? "Ocupado" : "Libre")
+                                                    </span>
+                                                </div>
+                                                <div class="piso-body mt-2">
+                                                    @if (isOccupied)
+                                                    {
+                                                        <ul class="list-unstyled mb-0" style="font-size: 0.85rem;">
+                                                            @foreach (var lote in lotesEnPiso)
+                                                            {
+                                                                <li class="mb-1 text-truncate" title="Lote @lote.Id - @(lote.PlantaMadre?.Especie?.NombreCientifico ?? "Planta")">
+                                                                    <i class="bi bi-flower1 text-success me-1"></i>
+                                                                    <a asp-action="Details" asp-route-id="@lote.Id" class="text-decoration-none fw-bold">Lote #@lote.Id</a>
+                                                                </li>
+                                                            }
+                                                        </ul>
+                                                    }
+                                                    else
+                                                    {
+                                                        <small class="text-muted fst-italic">Disponible para nuevos lotes</small>
+                                                    }
+                                                </div>
+                                            </div>
+                                        }
+                                        @if (!pisosEnCuerpo.Any())
+                                        {
+                                            <div class="text-muted text-center small py-3 border rounded border-dashed">Sin pisos registrados</div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+<style>
+    .anaquel-grid {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 1.5rem;
+        padding-bottom: 1rem;
+    }
+    .cuerpo-col {
+        min-width: 200px;
+        flex: 1;
+    }
+    .piso-box {
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        padding: 10px;
+        background-color: #f8f9fa;
+        transition: all 0.2s ease-in-out;
+    }
+    .piso-box:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+    .piso-box.occupied {
+        border-color: rgba(var(--bs-primary-rgb), 0.3);
+        background-color: rgba(var(--bs-primary-rgb), 0.03);
+    }
+    .piso-box.empty {
+        border-style: dashed;
+    }
+</style>

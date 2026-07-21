@@ -1,0 +1,138 @@
+@model Zoologico.Modelos.Muestra
+
+@{
+    ViewData["Title"] = "Editar Muestra Individual";
+    Layout = "_Layout";
+
+    var diasSinCambio = Model.DiasDesdeUltimoCambioSustrato;
+    var estadoSustrato = Model.EstadoSustrato; // "Vencido", "Proximo", "OK"
+    var alertClass = estadoSustrato == "Vencido" ? "danger" :
+                     estadoSustrato == "Proximo" ? "warning" : "success";
+    var alertIcon  = estadoSustrato == "Vencido" ? "bi-exclamation-octagon-fill" :
+                     estadoSustrato == "Proximo" ? "bi-exclamation-triangle-fill" : "bi-check-circle-fill";
+    var alertMsg   = estadoSustrato == "Vencido"
+                        ? (diasSinCambio == 9999 ? "Sin registro de cambio de sustrato. ¡Acción requerida!" : $"Han pasado {diasSinCambio} días sin cambio de sustrato. ¡Acción requerida!")
+                        : estadoSustrato == "Proximo"
+                            ? $"El sustrato lleva {diasSinCambio} días. Cambiarlo en los próximos días."
+                            : $"Sustrato en buen estado ({diasSinCambio} días). Próximo cambio en {14 - diasSinCambio} días.";
+}
+
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold text-dark mb-0"><i class="bi bi-droplet-half text-primary me-2"></i>Editar Muestra @Model.CodigoMuestra</h2>
+            <p class="text-muted">Actualizar estado biológico, salud y sustrato de la muestra individual.</p>
+        </div>
+    </div>
+
+    @* Alerta de sustrato *@
+    <div class="alert alert-@alertClass d-flex align-items-center gap-2 mb-4 shadow-sm" role="alert">
+        <i class="bi @alertIcon fs-5"></i>
+        <div>
+            <strong>Sustrato (@Model.TipoSustrato):</strong> @alertMsg
+            @if (Model.UltimoCambioSustrato.HasValue)
+            {
+                <span class="ms-2 text-muted" style="font-size:0.85rem;">— Último cambio: @Model.UltimoCambioSustrato.Value.ToString("dd/MM/yyyy")</span>
+            }
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 lims-card">
+        <div class="card-body p-4">
+            <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="LoteCultivoId" />
+                <input type="hidden" asp-for="CodigoMuestra" />
+
+                <div class="row g-3">
+
+                    @* Estado Biológico *@
+                    <div class="col-md-6">
+                        <label asp-for="EstadoBiologico" class="form-label fw-bold">Estado Biológico</label>
+                        <select asp-for="EstadoBiologico" class="form-select">
+                            <option value="Introducción">Introducción</option>
+                            <option value="Multiplicación">Multiplicación</option>
+                            <option value="Enraizado">Enraizado</option>
+                            <option value="Aclimatización">Aclimatización</option>
+                        </select>
+                        <span asp-validation-for="EstadoBiologico" class="text-danger"></span>
+                    </div>
+
+                    @* Estado de Salud *@
+                    <div class="col-md-6">
+                        <label asp-for="EstadoSalud" class="form-label fw-bold">Estado de Salud</label>
+                        <select asp-for="EstadoSalud" class="form-select">
+                            <option value="Sano">Sano</option>
+                            <option value="Contaminado">Contaminado (Hongos/Bacterias)</option>
+                            <option value="Muerto">Muerto / Descartado</option>
+                        </select>
+                        <span asp-validation-for="EstadoSalud" class="text-danger"></span>
+                    </div>
+
+                    @* Tipo de Sustrato *@
+                    <div class="col-md-6">
+                        <label asp-for="TipoSustrato" class="form-label fw-bold">
+                            <i class="bi bi-droplet me-1 text-info"></i>Tipo de Sustrato / Medio de Cultivo
+                        </label>
+                        <select asp-for="TipoSustrato" class="form-select">
+                            <option value="Gel Agar">Gel Agar</option>
+                            <option value="MS (Murashige &amp; Skoog)">MS (Murashige &amp; Skoog)</option>
+                            <option value="WPM">WPM (Woody Plant Medium)</option>
+                            <option value="Medio Líquido">Medio Líquido</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                        <span asp-validation-for="TipoSustrato" class="text-danger"></span>
+                    </div>
+
+                    @* Registro de cambio de sustrato *@
+                    <div class="col-md-6 d-flex align-items-end">
+                        <div class="border rounded p-3 w-100 bg-light">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="checkCambioSustrato" name="cambioSustrato" value="true" style="width:2.5em; height:1.3em;">
+                                <label class="form-check-label fw-bold ms-2" for="checkCambioSustrato">
+                                    <i class="bi bi-calendar-check me-1 text-success"></i>Hoy se realizó cambio de sustrato
+                                </label>
+                            </div>
+                            <p class="text-muted mb-0 mt-1" style="font-size:0.82rem;">
+                                Al marcar esta opción, se registrará la fecha de hoy como último cambio.
+                            </p>
+                        </div>
+                    </div>
+
+                    @* Fotografía *@
+                    <div class="col-md-12">
+                        <label class="form-label fw-bold">Evidencia Fotográfica (Sube un archivo)</label>
+                        <input type="hidden" asp-for="UrlFotografia" />
+                        <input type="file" name="fotoUpload" class="form-control" accept="image/*" />
+                        @if (!string.IsNullOrEmpty(Model.UrlFotografia))
+                        {
+                            <div class="mt-2">
+                                <p class="mb-1 text-muted small">Foto actual:</p>
+                                <img src="@Model.UrlFotografia" alt="Foto de muestra" style="max-height: 150px; border-radius: 8px;" />
+                            </div>
+                        }
+                    </div>
+
+                    @* Observaciones *@
+                    <div class="col-md-12">
+                        <label asp-for="Observaciones" class="form-label fw-bold">Observaciones / Incidencias</label>
+                        <textarea asp-for="Observaciones" class="form-control" rows="3" placeholder="Ej. Presencia leve de fenolización..."></textarea>
+                        <span asp-validation-for="Observaciones" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-top d-flex justify-content-end gap-2">
+                    <a asp-controller="LotesCultivo" asp-action="Details" asp-route-id="@Model.LoteCultivoId" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Volver al Lote
+                    </a>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i> Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
