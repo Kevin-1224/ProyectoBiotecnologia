@@ -114,9 +114,9 @@ namespace Zoologico.MVC.Controllers
             // Pero para simplificar, manual:
             var generos = new List<SelectListItem>
             {
-                new SelectListItem { Value = "1", Text = "Masculino" },
-                new SelectListItem { Value = "2", Text = "Femenino" },
-                new SelectListItem { Value = "3", Text = "Otro" }
+                new SelectListItem { Value = "GEN-59f483", Text = "Masculino" },
+                new SelectListItem { Value = "GEN-ffed62", Text = "Femenino" },
+                new SelectListItem { Value = "GEN-027e23", Text = "Otro" }
             };
             ViewBag.Generos = generos;
         }
