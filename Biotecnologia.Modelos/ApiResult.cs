@@ -23,6 +23,7 @@ namespace Zoologico.Modelos
         }
         public static ApiResult<T> Fail(string message)
         {
+            //Api result
             return new ApiResult<T>
             {
                 Success = false,
