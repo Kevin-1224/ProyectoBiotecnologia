@@ -2,7 +2,7 @@
 # Iniciar la API en segundo plano en el puerto 5051
 cd /app/api
 export ASPNETCORE_URLS="http://*:5051"
-dotnet Biotecnologia.Api.dll &
+dotnet Biotecnologia.API.dll &
 
 # Iniciar la aplicacion MVC en segundo plano en el puerto 5052
 cd /app/mvc
