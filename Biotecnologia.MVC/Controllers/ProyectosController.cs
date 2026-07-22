@@ -20,9 +20,19 @@ namespace Zoologico.MVC.Controllers
             return View(new List<Proyecto>());
         }
 
+        private void LoadPlantasMadres()
+        {
+            var pmResult = Crud<PlantaMadre>.ReadAll();
+            var plantas = pmResult != null && pmResult.Success && pmResult.Data != null 
+                            ? pmResult.Data 
+                            : new List<PlantaMadre>();
+            ViewBag.PlantasMadres = new Microsoft.AspNetCore.Mvc.Rendering.SelectList(plantas, "Id", "CodigoAsignado");
+        }
+
         // GET: Proyectos/Create
         public IActionResult Create()
         {
+            LoadPlantasMadres();
             return View();
         }
 
@@ -40,6 +50,7 @@ namespace Zoologico.MVC.Controllers
                 }
                 ModelState.AddModelError(string.Empty, result?.Message ?? "Error al crear el proyecto.");
             }
+            LoadPlantasMadres();
             return View(proyecto);
         }
 
@@ -51,6 +62,7 @@ namespace Zoologico.MVC.Controllers
             {
                 return NotFound();
             }
+            LoadPlantasMadres();
             return View(result.Data);
         }
 
@@ -73,6 +85,7 @@ namespace Zoologico.MVC.Controllers
                 }
                 ModelState.AddModelError(string.Empty, result?.Message ?? "Error al actualizar el proyecto.");
             }
+            LoadPlantasMadres();
             return View(proyecto);
         }
 

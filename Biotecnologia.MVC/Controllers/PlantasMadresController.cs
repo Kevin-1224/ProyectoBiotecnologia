@@ -174,9 +174,11 @@ namespace Zoologico.MVC.Controllers
         {
             var proyectos = Crud<Proyecto>.ReadAll()?.Data ?? new List<Proyecto>();
             var dominios = Crud<Dominio>.ReadAll()?.Data ?? new List<Dominio>();
+            var usuarios = Crud<Usuario>.ReadAll()?.Data ?? new List<Usuario>();
 
             ViewBag.Proyectos = new SelectList(proyectos, "Id", "NombreProyecto");
             ViewBag.Dominios = new SelectList(dominios, "Id", "NombreDominio");
+            ViewBag.Usuarios = new SelectList(usuarios, "Id", "Nombres");
         }
 
         // ─── AJAX: Taxonomía en cascada ───────────────────────────────────────────

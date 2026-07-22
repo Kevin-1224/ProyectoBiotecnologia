@@ -28,6 +28,14 @@
                     <span asp-validation-for="Descripcion" class="text-danger" style="font-size: 0.85rem;"></span>
                 </div>
 
+                <div class="form-group mb-3">
+                    <label asp-for="IdPlantaMadre" class="form-label">Planta Madre</label>
+                    <select asp-for="IdPlantaMadre" class="form-select" asp-items="ViewBag.PlantasMadres" required>
+                        <option value="">-- Seleccione una Planta Madre --</option>
+                    </select>
+                    <span asp-validation-for="IdPlantaMadre" class="text-danger" style="font-size: 0.85rem;"></span>
+                </div>
+
                 <div class="row mb-3">
                     <div class="col-md-6 form-group">
                         <label asp-for="TipoProyecto" class="form-label">Tipo de Proyecto</label>
