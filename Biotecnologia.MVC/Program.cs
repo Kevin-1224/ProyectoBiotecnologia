@@ -7,7 +7,7 @@ public class Program
     public static void Main(string[] args)
     {
         // Set the REST API endpoint base URL
-        Crud<Usuario>.UrlBase = "http://localhost:5051/api/";
+        Crud<Usuario>.UrlBase = Environment.GetEnvironmentVariable("API_BASE_URL") ?? "http://localhost:5051/api/";
 
         var builder = WebApplication.CreateBuilder(args);
 

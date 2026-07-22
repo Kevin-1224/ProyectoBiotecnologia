@@ -1,0 +1,100 @@
+          FROM "Usuarios" AS u
+          WHERE NOT (u."BorradoLogico") AND u."Email" = 'kevinU@ejemplo.com')
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (171ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT u."Id", u."Apellidos", u."BorradoLogico", u."ContrasenaHash", u."CuentaBloqueada", u."Email", u."IdGenero", u."IdRol", u."IdTipoIdentificacion", u."IntentosFallidos", u."Nombres", u."NumeroIdentificacion"
+      FROM "Usuarios" AS u
+      WHERE NOT (u."BorradoLogico") AND u."Email" = 'kevinU@ejemplo.com'
+      LIMIT 1
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (171ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT e."Id", e."BorradoLogico", e."Descripcion", e."GeneroId", e."NombreCientifico", e."NombreComun", e."TipoPlantaId"
+      FROM "Especies" AS e
+      WHERE NOT (e."BorradoLogico") AND e."NombreCientifico" LIKE '%Cattleya%'
+      LIMIT 1
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (171ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT EXISTS (
+          SELECT 1
+          FROM "PlantasMadre" AS p
+          WHERE NOT (p."BorradoLogico") AND p."CodigoAsignado" = 'PM-CAT-01')
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (171ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT EXISTS (
+          SELECT 1
+          FROM "Proyectos" AS p)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (171ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT EXISTS (
+          SELECT 1
+          FROM "PlantasMadre" AS p
+          WHERE NOT (p."BorradoLogico") AND p."CodigoAsignado" = 'PM-CAT-02')
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (171ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT EXISTS (
+          SELECT 1
+          FROM "PlantasMadre" AS p
+          WHERE NOT (p."BorradoLogico") AND p."CodigoAsignado" = 'PM-CAT-03')
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (171ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT EXISTS (
+          SELECT 1
+          FROM "LotesCultivo" AS l)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (171ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT EXISTS (
+          SELECT 1
+          FROM "Muestras" AS m)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (171ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT EXISTS (
+          SELECT 1
+          FROM "Equipos" AS e)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (171ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT EXISTS (
+          SELECT 1
+          FROM "Reactivos" AS r)
+2026-07-22 02:34:16.381 +00:00 [INF] Migraciones y seeding completados correctamente.
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (171ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT p."Id", p."Descripcion", p."Estado", p."FechaFin", p."FechaInicio", p."IdPlantaMadre", p."NombreProyecto", p."TipoProyecto"
+      FROM "Proyectos" AS p
+      WHERE p."NombreProyecto" LIKE '%Ã%' OR p."TipoProyecto" LIKE '%Ã%'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (171ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT f."Id", f."NombreFase"
+      FROM "FasesCultivo" AS f
+      WHERE f."NombreFase" LIKE '%Ã%'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (171ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT m."Id", m."CodigoMuestra", m."EstadoBiologico", m."EstadoSalud", m."LoteCultivoId", m."Observaciones", m."TipoSustrato", m."UltimaModificacion", m."UltimoCambioSustrato", m."UrlFotografia"
+      FROM "Muestras" AS m
+      WHERE m."EstadoBiologico" LIKE '%Ã%'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (171ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT t."Id", t."NombreTipo"
+      FROM "TiposIdentificacion" AS t
+      WHERE t."NombreTipo" LIKE '%Ã%'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (171ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT e."Id", e."BorradoLogico", e."Descripcion", e."GeneroId", e."NombreCientifico", e."NombreComun", e."TipoPlantaId"
+      FROM "Especies" AS e
+      WHERE NOT (e."BorradoLogico") AND e."NombreComun" LIKE '%Ã%'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (171ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT p."Id", p."BorradoLogico", p."CodigoAsignado", p."EstadoFitosanitario", p."FechaIntroduccion", p."IdEspecie", p."Origen", p."TipoExplante", p."UrlFotografia", p."UsuarioId"
+      FROM "PlantasMadre" AS p
+      WHERE NOT (p."BorradoLogico") AND p."EstadoFitosanitario" LIKE '%Ã%'
+warn: Microsoft.AspNetCore.Hosting.Diagnostics[15]
+      Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://+:8000'.
+warn: Microsoft.AspNetCore.Server.Kestrel[0]
+      Overriding address(es) 'http://+:8000'. Binding to endpoints defined via IConfiguration and/or UseKestrel() instead.
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://[::]:5051
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /app
