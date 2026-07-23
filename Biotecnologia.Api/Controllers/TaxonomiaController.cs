@@ -8,6 +8,9 @@ using Zoologico.Modelos;
 
 namespace Zoologico.Api.Controllers
 {
+    /// <summary>
+    /// Controlador encargado de gestionar la taxonomía (Dominios, Reinos, Filos, Clases, etc.) de las especies.
+    /// </summary>
     [Route("api/[controller]")]
     [ApiController]
     public class TaxonomiaController : ControllerBase
@@ -19,6 +22,10 @@ namespace Zoologico.Api.Controllers
             _context = context;
         }
 
+        /// <summary>
+        /// Obtiene la lista completa de dominios taxonómicos registrados.
+        /// </summary>
+        /// <returns>Una respuesta con la lista de dominios.</returns>
         [HttpGet("dominios")]
         public async Task<ActionResult<ApiResult<List<Dominio>>>> GetDominios()
         {
@@ -110,6 +117,10 @@ namespace Zoologico.Api.Controllers
             return ApiResult<List<Genero>>.Ok(list);
         }
 
+        /// <summary>
+        /// Obtiene la lista completa de especies con su género asociado.
+        /// </summary>
+        /// <returns>Una respuesta con la lista de especies.</returns>
         [HttpGet("especies")]
         public async Task<ActionResult<ApiResult<List<Especie>>>> GetEspecies()
         {

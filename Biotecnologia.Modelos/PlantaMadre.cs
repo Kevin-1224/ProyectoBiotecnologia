@@ -4,19 +4,34 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Zoologico.Modelos
 {
+    /// <summary>
+    /// Representa una planta madre dentro del sistema, utilizada como base para la propagación in vitro.
+    /// </summary>
     public class PlantaMadre : ISoftDelete
     {
+        /// <summary>
+        /// Identificador único de la planta madre.
+        /// </summary>
         [Key]
         [Required(ErrorMessage = "El ID es obligatorio")]
         public string Id { get; set; } = string.Empty;
 
+        /// <summary>
+        /// Identificador de la especie a la que pertenece la planta madre.
+        /// </summary>
         [Required(ErrorMessage = "La especie es obligatoria")]
         public string IdEspecie { get; set; }
 
-        [Required(ErrorMessage = "El cÃ³digo asignado es obligatorio")]
+        /// <summary>
+        /// Código único asignado a la planta madre para su fácil identificación física.
+        /// </summary>
+        [Required(ErrorMessage = "El código asignado es obligatorio")]
         [StringLength(10)]
         public string CodigoAsignado { get; set; } = string.Empty;
 
+        /// <summary>
+        /// Fecha en que la planta madre fue introducida al laboratorio.
+        /// </summary>
         [Required]
         public DateTime FechaIntroduccion { get; set; } = DateTime.UtcNow;
 
