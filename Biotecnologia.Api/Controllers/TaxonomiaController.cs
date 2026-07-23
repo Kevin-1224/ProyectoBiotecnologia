@@ -124,6 +124,66 @@ namespace Zoologico.Api.Controllers
             return ApiResult<List<Especie>>.Ok(list);
         }
 
+        [HttpPost("filos")]
+        public async Task<ActionResult<ApiResult<Filo>>> PostFilo(Filo model)
+        {
+            try
+            {
+                _context.Filos.Add(model);
+                await _context.SaveChangesAsync();
+                return ApiResult<Filo>.Ok(model);
+            }
+            catch (Exception ex) { return ApiResult<Filo>.Fail(ex.Message); }
+        }
+
+        [HttpPost("clases")]
+        public async Task<ActionResult<ApiResult<Clase>>> PostClase(Clase model)
+        {
+            try
+            {
+                _context.Clases.Add(model);
+                await _context.SaveChangesAsync();
+                return ApiResult<Clase>.Ok(model);
+            }
+            catch (Exception ex) { return ApiResult<Clase>.Fail(ex.Message); }
+        }
+
+        [HttpPost("ordenes")]
+        public async Task<ActionResult<ApiResult<Orden>>> PostOrden(Orden model)
+        {
+            try
+            {
+                _context.Ordenes.Add(model);
+                await _context.SaveChangesAsync();
+                return ApiResult<Orden>.Ok(model);
+            }
+            catch (Exception ex) { return ApiResult<Orden>.Fail(ex.Message); }
+        }
+
+        [HttpPost("familias")]
+        public async Task<ActionResult<ApiResult<Familia>>> PostFamilia(Familia model)
+        {
+            try
+            {
+                _context.Familias.Add(model);
+                await _context.SaveChangesAsync();
+                return ApiResult<Familia>.Ok(model);
+            }
+            catch (Exception ex) { return ApiResult<Familia>.Fail(ex.Message); }
+        }
+
+        [HttpPost("generos")]
+        public async Task<ActionResult<ApiResult<Genero>>> PostGenero(Genero model)
+        {
+            try
+            {
+                _context.Generos.Add(model);
+                await _context.SaveChangesAsync();
+                return ApiResult<Genero>.Ok(model);
+            }
+            catch (Exception ex) { return ApiResult<Genero>.Fail(ex.Message); }
+        }
+
         [HttpPost("especies")]
         public async Task<ActionResult<ApiResult<Especie>>> PostEspecie(Especie model)
         {

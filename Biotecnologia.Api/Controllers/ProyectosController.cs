@@ -71,6 +71,8 @@ namespace Zoologico.Api.Controllers
                 existing.Estado = proyecto.Estado;
                 existing.FechaInicio = proyecto.FechaInicio;
                 existing.FechaFin = proyecto.FechaFin;
+                if (!string.IsNullOrEmpty(proyecto.IdPlantaMadre))
+                    existing.IdPlantaMadre = proyecto.IdPlantaMadre;
                 await _context.SaveChangesAsync();
                 return ApiResult<bool>.Ok(true);
             }
@@ -84,6 +86,16 @@ namespace Zoologico.Api.Controllers
             {
                 var item = await _context.Proyectos.FindAsync(id);
                 if (item == null) return ApiResult<bool>.Fail("Proyecto no encontrado");
+
+                // Verificar si existen lotes asociados a este proyecto
+                var lotesAsociados = await _context.LotesCultivo
+                    .Where(lc => lc.IdProyecto == id)
+                    .CountAsync();
+
+                if (lotesAsociados > 0)
+                    return ApiResult<bool>.Fail(
+                        $"No se puede eliminar: el proyecto tiene {lotesAsociados} lote(s) de propagaci\u00f3n asociado(s). Reasigne o elimine los lotes primero.");
+
                 _context.Proyectos.Remove(item);
                 await _context.SaveChangesAsync();
                 return ApiResult<bool>.Ok(true);

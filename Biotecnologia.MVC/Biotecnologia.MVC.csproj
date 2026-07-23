@@ -7,11 +7,19 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Views\Especies\**" />
+    <Content Remove="Views\Especies\**" />
+    <EmbeddedResource Remove="Views\Especies\**" />
+    <None Remove="Views\Especies\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.22">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="8.0.22" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
 
   <ItemGroup>
@@ -19,10 +27,6 @@
     <ProjectReference Include="..\Biotecnologia.ApiTest\Biotecnologia.ApiTest.csproj" />
     <ProjectReference Include="..\Biotecnologia.Api\Biotecnologia.Api.csproj" />
     <ProjectReference Include="..\Biotecnologia.Modelos\Biotecnologia.Modelos.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Views\Especies\" />
   </ItemGroup>
 
 </Project>

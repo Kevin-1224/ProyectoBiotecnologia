@@ -176,6 +176,7 @@ namespace Zoologico.MVC.Controllers
 
             var ubicaciones = Crud<UbicacionFisica>.ReadAll()?.Data ?? new List<UbicacionFisica>();
             ViewBag.Ubicaciones = new SelectList(ubicaciones, "Id", "NombreCuerpo");
+            ViewBag.UbicacionesData = ubicaciones; // Lista completa para el selector en cascada del Edit
 
             var fases = Crud<FaseCultivo>.ReadAll()?.Data ?? new List<FaseCultivo>();
             ViewBag.Fases = new SelectList(fases, "Id", "NombreFase");

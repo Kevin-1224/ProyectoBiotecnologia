@@ -29,9 +29,9 @@
                 </div>
 
                 <div class="form-group mb-3">
-                    <label asp-for="IdPlantaMadre" class="form-label">Planta Madre</label>
-                    <select asp-for="IdPlantaMadre" class="form-select" asp-items="ViewBag.PlantasMadres" required>
-                        <option value="">-- Seleccione una Planta Madre --</option>
+                    <label asp-for="IdPlantaMadre" class="form-label">Planta Madre Asociada</label>
+                    <select asp-for="IdPlantaMadre" class="form-select" asp-items="ViewBag.PlantasMadre">
+                        <option value="">-- Seleccione la planta madre --</option>
                     </select>
                     <span asp-validation-for="IdPlantaMadre" class="text-danger" style="font-size: 0.85rem;"></span>
                 </div>

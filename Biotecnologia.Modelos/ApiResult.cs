@@ -26,6 +26,7 @@ namespace Zoologico.Modelos
             //Api result
             return new ApiResult<T>
             {
+
                 Success = false,
                 Message = message
             };

@@ -37,6 +37,11 @@ namespace Zoologico.MVC.Controllers
             ModelState.Remove("Rol");
             ModelState.Remove("TipoIdentificacion");
             ModelState.Remove("Genero");
+            ModelState.Remove("ProyectosUsuarios");
+            ModelState.Remove("Monitoreos");
+            ModelState.Remove("Documentos");
+            ModelState.Remove("Reservas");
+            ModelState.Remove("TareasOperativas");
 
             if (ModelState.IsValid)
             {
@@ -76,6 +81,11 @@ namespace Zoologico.MVC.Controllers
             ModelState.Remove("Rol");
             ModelState.Remove("TipoIdentificacion");
             ModelState.Remove("Genero");
+            ModelState.Remove("ProyectosUsuarios");
+            ModelState.Remove("Monitoreos");
+            ModelState.Remove("Documentos");
+            ModelState.Remove("Reservas");
+            ModelState.Remove("TareasOperativas");
 
             if (ModelState.IsValid)
             {
@@ -106,20 +116,13 @@ namespace Zoologico.MVC.Controllers
         {
             var roles = Crud<Rol>.ReadAll()?.Data ?? new List<Rol>();
             var tipos = Crud<TipoIdentificacion>.ReadAll()?.Data ?? new List<TipoIdentificacion>();
-            
+            var generos = Crud<GeneroUsuario>.ReadAll()?.Data ?? new List<GeneroUsuario>();
+
             ViewBag.Roles = new SelectList(roles, "Id", "NombreRol");
             ViewBag.TiposIdentificacion = new SelectList(tipos, "Id", "NombreTipo");
-            
-            // Los géneros están en UsuariosController de la API
-            // Pero para simplificar, manual:
-            var generos = new List<SelectListItem>
-            {
-                new SelectListItem { Value = "GEN-59f483", Text = "Masculino" },
-                new SelectListItem { Value = "GEN-ffed62", Text = "Femenino" },
-                new SelectListItem { Value = "GEN-027e23", Text = "Otro" }
-            };
-            ViewBag.Generos = generos;
+            ViewBag.Generos = new SelectList(generos, "Id", "NombreGenero");
         }
+
     }
 }
 

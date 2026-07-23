@@ -1,0 +1,114 @@
+@{
+    ViewData["Title"] = "Taxonomías Registradas";
+    var dominios = ViewBag.Dominios as List<Zoologico.Modelos.Dominio> ?? new List<Zoologico.Modelos.Dominio>();
+    var reinos   = ViewBag.Reinos   as List<Zoologico.Modelos.Reino>   ?? new List<Zoologico.Modelos.Reino>();
+    var filos    = ViewBag.Filos    as List<Zoologico.Modelos.Filo>    ?? new List<Zoologico.Modelos.Filo>();
+    var clases   = ViewBag.Clases   as List<Zoologico.Modelos.Clase>   ?? new List<Zoologico.Modelos.Clase>();
+    var ordenes  = ViewBag.Ordenes  as List<Zoologico.Modelos.Orden>   ?? new List<Zoologico.Modelos.Orden>();
+    var familias = ViewBag.Familias as List<Zoologico.Modelos.Familia> ?? new List<Zoologico.Modelos.Familia>();
+    var generos  = ViewBag.Generos  as List<Zoologico.Modelos.Genero>  ?? new List<Zoologico.Modelos.Genero>();
+    var especies = ViewBag.Especies as List<Zoologico.Modelos.Especie> ?? new List<Zoologico.Modelos.Especie>();
+}
+
+@section Styles {
+<style>
+    .tax-header { background: linear-gradient(135deg, #146d32, #1a9448); color: white; border-radius: 16px; padding: 28px 32px; margin-bottom: 28px; display: flex; justify-content: space-between; align-items: center; }
+    .tax-header h1 { font-size: 1.6rem; font-weight: 800; margin: 0; }
+    .tax-header p  { margin: 4px 0 0; opacity: .85; font-size: .95rem; }
+    .tax-card { background: white; border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.07); padding: 24px; margin-bottom: 24px; }
+    .tax-card h5 { font-weight: 700; color: #146d32; border-bottom: 2px solid #e8f5e9; padding-bottom: 10px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+    .tax-table { font-size: .88rem; }
+    .tax-table thead th { background: #f0f9f3; color: #146d32; font-weight: 700; border: none; }
+    .tax-table tbody tr:hover { background: #f8fff9; }
+    .badge-nivel { font-size: .75rem; padding: 3px 9px; border-radius: 20px; }
+    .btn-add-tax { background: linear-gradient(135deg, #146d32, #1a9448); color: white; border: none; border-radius: 10px; padding: 10px 24px; font-weight: 700; font-size: .95rem; transition: all .2s; }
+    .btn-add-tax:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(20,109,50,.3); color: white; }
+    .stats-strip { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 24px; }
+    .stat-box { flex: 1; min-width: 120px; background: white; border-radius: 12px; padding: 16px 20px; box-shadow: 0 2px 8px rgba(0,0,0,.06); text-align: center; border-top: 3px solid #146d32; }
+    .stat-box .num { font-size: 2rem; font-weight: 800; color: #146d32; line-height: 1; }
+    .stat-box .lbl { font-size: .78rem; color: #6c757d; margin-top: 4px; font-weight: 600; text-transform: uppercase; }
+</style>
+}
+
+<div class="tax-header">
+    <div>
+        <h1><i class="bi bi-diagram-3 me-2"></i>Árbol Taxonómico</h1>
+        <p>Gestión de la clasificación biológica del laboratorio</p>
+    </div>
+    <a asp-action="Create" class="btn-add-tax">
+        <i class="bi bi-plus-circle me-1"></i> Nueva Taxonomía
+    </a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert" style="border-radius:12px;">
+        <i class="bi bi-check-circle-fill me-2"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="stats-strip">
+    <div class="stat-box"><div class="num">@dominios.Count</div><div class="lbl">Dominios</div></div>
+    <div class="stat-box"><div class="num">@reinos.Count</div><div class="lbl">Reinos</div></div>
+    <div class="stat-box"><div class="num">@filos.Count</div><div class="lbl">Filos</div></div>
+    <div class="stat-box"><div class="num">@clases.Count</div><div class="lbl">Clases</div></div>
+    <div class="stat-box"><div class="num">@ordenes.Count</div><div class="lbl">Órdenes</div></div>
+    <div class="stat-box"><div class="num">@familias.Count</div><div class="lbl">Familias</div></div>
+    <div class="stat-box"><div class="num">@generos.Count</div><div class="lbl">Géneros</div></div>
+    <div class="stat-box"><div class="num">@especies.Count</div><div class="lbl">Especies</div></div>
+</div>
+
+<div class="tax-card">
+    <h5><i class="bi bi-tree"></i> Especies Registradas</h5>
+    @if (!especies.Any())
+    {
+        <div class="text-center text-muted py-4">
+            <i class="bi bi-inbox" style="font-size:2.5rem;"></i>
+            <p class="mt-2">No hay especies registradas. <a asp-action="Create">Agregar primera taxonomía</a>.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table tax-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Nombre Científico</th>
+                        <th>Nombre Común</th>
+                        <th>Género</th>
+                        <th>Familia</th>
+                        <th>Orden</th>
+                        <th>Clase</th>
+                        <th>Filo</th>
+                        <th>Reino</th>
+                        <th>Dominio</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var esp in especies)
+                    {
+                        var gen = generos.FirstOrDefault(g => g.Id == esp.GeneroId);
+                        var fam = gen != null ? familias.FirstOrDefault(f => f.Id == gen.FamiliaId) : null;
+                        var ord = fam != null ? ordenes.FirstOrDefault(o => o.Id == fam.OrdenId) : null;
+                        var cla = ord != null ? clases.FirstOrDefault(c => c.Id == ord.ClaseId) : null;
+                        var fil = cla != null ? filos.FirstOrDefault(f => f.Id == cla.FiloId) : null;
+                        var rei = fil != null ? reinos.FirstOrDefault(r => r.Id == fil.ReinoId) : null;
+                        var dom = rei != null ? dominios.FirstOrDefault(d => d.Id == rei.DominioId) : null;
+                        <tr>
+                            <td><strong>@esp.NombreCientifico</strong></td>
+                            <td>@esp.NombreComun</td>
+                            <td><span class="badge bg-success badge-nivel">@(gen?.NombreGenero ?? "-")</span></td>
+                            <td>@(fam?.NombreFamilia ?? "-")</td>
+                            <td>@(ord?.NombreOrden ?? "-")</td>
+                            <td>@(cla?.NombreClase ?? "-")</td>
+                            <td>@(fil?.NombreFilo ?? "-")</td>
+                            <td><span class="badge bg-info text-dark badge-nivel">@(rei?.NombreReino ?? "-")</span></td>
+                            <td><span class="badge bg-secondary badge-nivel">@(dom?.NombreDominio ?? "-")</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
