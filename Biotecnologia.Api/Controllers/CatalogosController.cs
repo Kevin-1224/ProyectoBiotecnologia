@@ -347,7 +347,44 @@ namespace Zoologico.Api.Controllers
             }
             catch (Exception ex) { return ApiResult<bool>.Fail(ex.Message); }
         }
+
+        [HttpGet("ubicaciones/{id}")]
+        public async Task<ActionResult<ApiResult<UbicacionFisica>>> GetUbicacion(string id)
+        {
+            try
+            {
+                var item = await _context.UbicacionesFisicas.FindAsync(id);
+                if (item == null) return ApiResult<UbicacionFisica>.Fail("Ubicación no encontrada");
+                return ApiResult<UbicacionFisica>.Ok(item);
+            }
+            catch (Exception ex) { return ApiResult<UbicacionFisica>.Fail(ex.Message); }
+        }
+
+        // =====================================================
+        // GÉNEROS DE USUARIO
+        // =====================================================
+
+        [HttpGet("generosusuarios")]
+        public async Task<ActionResult<ApiResult<List<GeneroUsuario>>>> GetGenerosUsuario()
+        {
+            try
+            {
+                var list = await _context.GenerosUsuarios.ToListAsync();
+                return ApiResult<List<GeneroUsuario>>.Ok(list);
+            }
+            catch (Exception ex) { return ApiResult<List<GeneroUsuario>>.Fail(ex.Message); }
+        }
+
+        [HttpGet("generosusuarios/{id}")]
+        public async Task<ActionResult<ApiResult<GeneroUsuario>>> GetGeneroUsuario(string id)
+        {
+            try
+            {
+                var item = await _context.GenerosUsuarios.FindAsync(id);
+                if (item == null) return ApiResult<GeneroUsuario>.Fail("Género no encontrado");
+                return ApiResult<GeneroUsuario>.Ok(item);
+            }
+            catch (Exception ex) { return ApiResult<GeneroUsuario>.Fail(ex.Message); }
+        }
     }
 }
-
-

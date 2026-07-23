@@ -52,6 +52,7 @@ namespace Zoologico.ApiConsumer
             if (name == "TipoCultivo") return $"{UrlBase}Catalogos/tiposcultivo";
             if (name == "MedioCultivo") return $"{UrlBase}Catalogos/medioscultivo";
             if (name == "UbicacionFisica") return $"{UrlBase}Catalogos/ubicaciones";
+            if (name == "GeneroUsuario") return $"{UrlBase}Catalogos/generosusuarios";
 
             // Operaciones
             if (name == "MonitoreoFitosanitario") return $"{UrlBase}Operaciones/monitoreos";

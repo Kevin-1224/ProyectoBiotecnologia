@@ -69,20 +69,33 @@ namespace Zoologico.Api.Controllers
         {
             try
             {
+                // Limpiar navigations que vienen del cliente para evitar conflictos de tracking
+                lote.PlantaMadre = null;
+                lote.Proyecto = null;
+                lote.MedioCultivo = null;
+                lote.UbicacionFisica = null;
+                lote.FaseCultivo = null;
+                lote.TipoCultivo = null;
+                lote.Usuario = null;
+                lote.LotePadre = null;
+
                 if (lote.CantidadMuestrasInicial > 0)
                 {
                     lote.Muestras = new List<Muestra>();
+                    string prefijo = lote.Id.Length >= 6 ? lote.Id.Substring(lote.Id.Length - 6) : lote.Id;
                     for (int i = 1; i <= lote.CantidadMuestrasInicial; i++)
                     {
                         lote.Muestras.Add(new Muestra
                         {
-                            CodigoMuestra = $"{lote.CodigoTrazabilidad}-{i.ToString("D2")}",
+                            Id = $"MUE-{prefijo}-{i:D2}",
+                            LoteCultivoId = lote.Id,
+                            CodigoMuestra = $"{lote.CodigoTrazabilidad}-{i:D2}",
                             EstadoBiologico = "Introducción",
                             EstadoSalud = "Sano"
                         });
                     }
                 }
-                
+
                 _context.LotesCultivo.Add(lote);
                 await _context.SaveChangesAsync();
                 return ApiResult<LoteCultivo>.Ok(lote);

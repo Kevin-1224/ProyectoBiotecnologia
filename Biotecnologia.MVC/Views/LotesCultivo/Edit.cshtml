@@ -3,6 +3,10 @@
 @{
     ViewData["Title"] = "Editar Lote de Propagación";
     Layout = "_Layout";
+
+    // Build ubicaciones data for JS
+    var ubicacionesList = ViewBag.UbicacionesData as List<Zoologico.Modelos.UbicacionFisica>
+                          ?? new List<Zoologico.Modelos.UbicacionFisica>();
 }
 
 <div class="container mt-4">
@@ -62,12 +66,71 @@
                         <span asp-validation-for="IdMedioCultivo" class="text-danger"></span>
                     </div>
 
-                    <div class="col-md-4">
-                        <label asp-for="IdUbicacionFisica" class="form-label fw-bold">Ubicación Física</label>
-                        <select asp-for="IdUbicacionFisica" class="form-select" asp-items="ViewBag.Ubicaciones">
-                            <option value="">-- Ubicación --</option>
-                        </select>
-                        <span asp-validation-for="IdUbicacionFisica" class="text-danger"></span>
+                    @* ── UBICACIÓN EN CASCADA ── *@
+                    <div class="col-12">
+                        <div class="card border-success border-opacity-25 bg-success bg-opacity-10 p-3">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="bi bi-geo-alt-fill text-success me-2 fs-5"></i>
+                                <span class="fw-bold fs-6">Ubicación en el Anaquel</span>
+                                <small class="text-muted ms-2">(Varios lotes pueden compartir el mismo anaquel y piso si hay espacio)</small>
+                            </div>
+
+                            @* ─ Selectores en cascada ─ *@
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold text-success">
+                                        <i class="bi bi-bookshelf me-1"></i>Anaquel
+                                    </label>
+                                    <select id="selectAnaquel" class="form-select border-success border-opacity-50">
+                                        <option value="">-- Seleccionar Anaquel --</option>
+                                        <option value="1">Anaquel 1</option>
+                                        <option value="2">Anaquel 2</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold text-success">
+                                        <i class="bi bi-columns-gap me-1"></i>Cuerpo (Columna)
+                                    </label>
+                                    <select id="selectCuerpo" class="form-select border-success border-opacity-50" disabled>
+                                        <option value="">-- Primero Anaquel --</option>
+                                    </select>
+                                    <small class="text-muted">Se muestra la letra del cuerpo</small>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold text-success">
+                                        <i class="bi bi-layers me-1"></i>Piso
+                                    </label>
+                                    <select id="selectPiso" class="form-select border-success border-opacity-50" disabled>
+                                        <option value="">-- Primero Cuerpo --</option>
+                                    </select>
+                                    <small class="text-muted">Número de piso (1, 2, 3...)</small>
+                                </div>
+
+                                <input type="hidden" asp-for="IdUbicacionFisica" id="hiddenUbicacion" />
+                                <span asp-validation-for="IdUbicacionFisica" class="text-danger d-block"></span>
+                            </div>
+
+                            @* ─ Alerta de estado ─ *@
+                            <div id="ubicacionResumen" class="alert alert-success py-2 mb-3 d-none">
+                                <i class="bi bi-check-circle-fill me-2"></i>
+                                <strong>Seleccionado:</strong> <span id="resumenTexto"></span>
+                            </div>
+                            <div id="ubicacionVacia" class="alert alert-warning py-2 mb-3">
+                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                Selecciona Anaquel → Cuerpo → Piso para asignar la ubicación.
+                            </div>
+
+                            @* ─ Mini mapa visual de anaqueles (se actualiza en tiempo real) ─ *@
+                            <div id="miniMapaWrapper" class="d-none">
+                                <hr class="my-2" />
+                                <p class="text-success fw-semibold mb-2 small">
+                                    <i class="bi bi-grid-3x3 me-1"></i>Vista previa — celda seleccionada en verde
+                                </p>
+                                <div id="miniMapa" class="mini-mapa-container"></div>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="col-md-4">
@@ -116,4 +179,214 @@
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+
+    <style>
+        .mini-mapa-container { display:flex; gap:5px; overflow-x:auto; padding:6px 0; }
+        .mini-mapa-col       { display:flex; flex-direction:column; align-items:center; gap:4px; }
+        .mini-mapa-header    { font-weight:700; font-size:.75rem; color:#198754; width:38px; text-align:center; padding-bottom:2px; }
+        .mini-mapa-piso-lbl  { width:38px; height:28px; display:flex; align-items:center; justify-content:center;
+                               font-size:.65rem; font-weight:700; color:#adb5bd; }
+        .mini-mapa-celda     { width:38px; height:28px; border:1.5px solid #dee2e6; border-radius:5px;
+                               background:#f8f9fa; display:flex; align-items:center; justify-content:center;
+                               font-size:.68rem; font-weight:600; color:#6c757d; transition:all .18s; cursor:default; }
+        .mini-mapa-celda.seleccionada { background:#198754; border-color:#198754; color:#fff;
+                               transform:scale(1.12); box-shadow:0 3px 8px rgba(25,135,84,.4); }
+        .mini-mapa-celda.sin-db { opacity:.25; border-style:dashed; }
+    </style>
+
+    <script>
+        // ── Estructura fija del croquis (independiente de la BD) ──────────────────
+        const CROQUIS = {
+            '1': { letras: ['A','B','C','D','E','F'], pisos: [1, 2, 3] },
+            '2': { letras: ['H','I','J','K','L','M','O','P'], pisos: [1, 2, 3] }
+        };
+
+        // ── Registros reales que existen en la BD (para buscar el ID) ─────────────
+        const ubicacionesDB = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+            ubicacionesList.Select(u => new { id = u.Id, cuerpo = u.NombreCuerpo, piso = u.NumeroPiso })
+        ));
+
+        const currentUbicacionId = "@Model.IdUbicacionFisica";
+
+        // Extrae la letra de un NombreCuerpo de la BD ("Edificio A" → "A", "A" → "A")
+        function extraerLetra(nombreCuerpo) {
+            const m = nombreCuerpo.match(/[A-Z](?=[^A-Z]*$)/);
+            return m ? m[0] : nombreCuerpo.trim().slice(-1).toUpperCase();
+        }
+
+        // Busca el ID en la BD para la combinación letra+piso
+        function buscarIdEnDB(letra, piso) {
+            const reg = ubicacionesDB.find(u =>
+                extraerLetra(u.cuerpo) === letra && u.piso === piso
+            );
+            return reg ? reg.id : null;
+        }
+
+        // Determina el anaquel de una letra (para pre-selección al editar)
+        function anaquelDeLLetra(letra) {
+            return letra < 'G' ? '1' : '2';
+        }
+
+        const selAnaquel  = document.getElementById('selectAnaquel');
+        const selCuerpo   = document.getElementById('selectCuerpo');
+        const selPiso     = document.getElementById('selectPiso');
+        const hiddenUb    = document.getElementById('hiddenUbicacion');
+        const resumen     = document.getElementById('ubicacionResumen');
+        const vacia       = document.getElementById('ubicacionVacia');
+        const resTexto    = document.getElementById('resumenTexto');
+        const mapaWrapper = document.getElementById('miniMapaWrapper');
+        const mapaEl      = document.getElementById('miniMapa');
+
+        // ── Llenar Cuerpos desde el CROQUIS (siempre A-F o H-P) ──────────────────
+        function fillCuerpos(anaquelNum) {
+            selCuerpo.innerHTML = '<option value="">-- Seleccionar --</option>';
+            selPiso.innerHTML   = '<option value="">-- Seleccionar --</option>';
+            selPiso.disabled    = true;
+            hiddenUb.value      = '';
+            showVacia();
+
+            if (!anaquelNum) {
+                selCuerpo.disabled = true;
+                renderMapa(null, null, null);
+                return;
+            }
+
+            const letras = CROQUIS[anaquelNum].letras;
+            letras.forEach(letra => {
+                selCuerpo.appendChild(new Option(letra, letra));
+            });
+            selCuerpo.disabled = false;
+            renderMapa(anaquelNum, null, null);
+        }
+
+        // ── Llenar Pisos desde el CROQUIS (siempre 1, 2, 3) ──────────────────────
+        function fillPisos(anaquelNum, letra) {
+            selPiso.innerHTML = '<option value="">-- Seleccionar --</option>';
+            hiddenUb.value    = '';
+            showVacia();
+
+            if (!letra) {
+                selPiso.disabled = true;
+                renderMapa(anaquelNum, null, null);
+                return;
+            }
+
+            const pisos = CROQUIS[anaquelNum]?.pisos ?? [1, 2, 3];
+            pisos.forEach(p => {
+                selPiso.appendChild(new Option(p, p));   // texto y valor = número
+            });
+            selPiso.disabled = false;
+            renderMapa(anaquelNum, letra, null);
+        }
+
+        // ── Renderizar mini mapa de celdas ────────────────────────────────────────
+        function renderMapa(anaquelNum, letraActiva, pisoActivo) {
+            if (!anaquelNum) {
+                mapaWrapper.classList.add('d-none');
+                return;
+            }
+            mapaWrapper.classList.remove('d-none');
+
+            const letras = CROQUIS[anaquelNum].letras;
+            const pisos  = [...CROQUIS[anaquelNum].pisos].reverse(); // 3 arriba, 1 abajo
+
+            let html = '';
+
+            // Columna de etiquetas de piso (lado izquierdo)
+            html += '<div class="mini-mapa-col">';
+            html += '<div class="mini-mapa-header">&nbsp;</div>';
+            pisos.forEach(p => {
+                html += `<div class="mini-mapa-piso-lbl">P${p}</div>`;
+            });
+            html += '</div>';
+
+            // Una columna por cada letra
+            letras.forEach(letra => {
+                html += '<div class="mini-mapa-col">';
+                html += `<div class="mini-mapa-header">${letra}</div>`;
+
+                pisos.forEach(p => {
+                    const existeEnDB = buscarIdEnDB(letra, p) !== null;
+                    const isSelected = (letra === letraActiva && p === pisoActivo);
+                    let cls = isSelected ? 'seleccionada' : (existeEnDB ? '' : 'sin-db');
+                    html += `<div class="mini-mapa-celda ${cls}" title="${letra}${p}">${letra}${p}</div>`;
+                });
+
+                html += '</div>';
+            });
+
+            mapaEl.innerHTML = html;
+        }
+
+        function showResumen(anaquelNum, letra, piso) {
+            resTexto.textContent = `Anaquel ${anaquelNum} → Cuerpo ${letra} → Piso ${piso}`;
+            resumen.classList.remove('d-none');
+            vacia.classList.add('d-none');
+        }
+        function showVacia() {
+            resumen.classList.add('d-none');
+            vacia.classList.remove('d-none');
+        }
+
+        // ── Eventos de los selectores ─────────────────────────────────────────────
+        selAnaquel.addEventListener('change', function() {
+            fillCuerpos(this.value);
+        });
+
+        selCuerpo.addEventListener('change', function() {
+            fillPisos(selAnaquel.value, this.value);
+        });
+
+        selPiso.addEventListener('change', function() {
+            const letra     = selCuerpo.value;
+            const pisoNum   = parseInt(this.value);
+            const anaquelNum = selAnaquel.value;
+
+            if (!this.value) {
+                hiddenUb.value = '';
+                showVacia();
+                renderMapa(anaquelNum, letra, null);
+                return;
+            }
+
+            // Buscar ID en BD
+            const idEncontrado = buscarIdEnDB(letra, pisoNum);
+            hiddenUb.value = idEncontrado ?? '';
+
+            if (idEncontrado) {
+                showResumen(anaquelNum, letra, pisoNum);
+            } else {
+                // Combinación válida según croquis pero sin registro en BD
+                resTexto.innerHTML =
+                    `Anaquel ${anaquelNum} → Cuerpo ${letra} → Piso ${pisoNum} ` +
+                    `<span class="badge bg-warning text-dark ms-2">Sin registro en BD</span>`;
+                resumen.classList.remove('d-none');
+                vacia.classList.add('d-none');
+            }
+            renderMapa(anaquelNum, letra, pisoNum);
+        });
+
+        // ── Pre-seleccionar al cargar en modo edición ─────────────────────────────
+        (function preselect() {
+            if (!currentUbicacionId) return;
+            const ub = ubicacionesDB.find(u => u.id === currentUbicacionId);
+            if (!ub) return;
+
+            const letra     = extraerLetra(ub.cuerpo);
+            const anaquelNum = anaquelDeLLetra(letra);
+
+            selAnaquel.value = anaquelNum;
+            fillCuerpos(anaquelNum);
+            selCuerpo.value = letra;
+            fillPisos(anaquelNum, letra);
+
+            // Seleccionar el piso correcto en el dropdown (valor es el número como string)
+            selPiso.value = ub.piso.toString();
+            hiddenUb.value = currentUbicacionId;
+
+            showResumen(anaquelNum, letra, ub.piso);
+            renderMapa(anaquelNum, letra, ub.piso);
+        })();
+    </script>
 }
+

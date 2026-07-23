@@ -23,6 +23,7 @@ namespace Zoologico.MVC.Controllers
         // GET: Proyectos/Create
         public IActionResult Create()
         {
+            PopulateDropdowns();
             return View();
         }
 
@@ -31,15 +32,22 @@ namespace Zoologico.MVC.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Create(Proyecto proyecto)
         {
+            ModelState.Remove("PlantaMadre");
+            ModelState.Remove("ProyectosUsuarios");
+            ModelState.Remove("LotesCultivo");
+            ModelState.Remove("Documentos");
+
             if (ModelState.IsValid)
             {
                 var result = Crud<Proyecto>.Create(proyecto);
                 if (result != null && result.Success)
                 {
+                    TempData["Success"] = "Proyecto creado correctamente.";
                     return RedirectToAction(nameof(Index));
                 }
                 ModelState.AddModelError(string.Empty, result?.Message ?? "Error al crear el proyecto.");
             }
+            PopulateDropdowns();
             return View(proyecto);
         }
 
@@ -51,6 +59,7 @@ namespace Zoologico.MVC.Controllers
             {
                 return NotFound();
             }
+            PopulateDropdowns();
             return View(result.Data);
         }
 
@@ -64,15 +73,22 @@ namespace Zoologico.MVC.Controllers
                 return NotFound();
             }
 
+            ModelState.Remove("PlantaMadre");
+            ModelState.Remove("ProyectosUsuarios");
+            ModelState.Remove("LotesCultivo");
+            ModelState.Remove("Documentos");
+
             if (ModelState.IsValid)
             {
                 var result = Crud<Proyecto>.Update(id.ToString(), proyecto);
                 if (result != null && result.Success)
                 {
+                    TempData["Success"] = "Proyecto actualizado correctamente.";
                     return RedirectToAction(nameof(Index));
                 }
                 ModelState.AddModelError(string.Empty, result?.Message ?? "Error al actualizar el proyecto.");
             }
+            PopulateDropdowns();
             return View(proyecto);
         }
 
@@ -82,8 +98,21 @@ namespace Zoologico.MVC.Controllers
         public IActionResult DeleteConfirmed(string id)
         {
             var result = Crud<Proyecto>.Delete(id.ToString());
-            // Ignore failure and redirect
+            if (result == null || !result.Success)
+            {
+                TempData["Error"] = result?.Message ?? "No se pudo eliminar el proyecto.";
+            }
+            else
+            {
+                TempData["Success"] = "Proyecto eliminado correctamente.";
+            }
             return RedirectToAction(nameof(Index));
+        }
+
+        private void PopulateDropdowns()
+        {
+            var plantas = Crud<PlantaMadre>.ReadAll()?.Data ?? new List<PlantaMadre>();
+            ViewBag.PlantasMadre = new Microsoft.AspNetCore.Mvc.Rendering.SelectList(plantas, "Id", "CodigoAsignado");
         }
     }
 }
