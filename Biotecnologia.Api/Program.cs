@@ -66,6 +66,7 @@ namespace Zoologico.Api
                     cp.NombreProyecto = "Propagacion de Orquideas Nativas";
                     cp.TipoProyecto = "Investigacion";
                 }
+
                 if (corruptedProyectos.Any())
                 {
                     contextSanitize.SaveChanges();
